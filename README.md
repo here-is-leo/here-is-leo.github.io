@@ -1,240 +1,360 @@
-<div align="center"> <!-- ═══════════════════════════════════════════════════════════════════════ --> <!-- HERO --> <!-- ═══════════════════════════════════════════════════════════════════════ --> <img src="https://capsule-render.vercel.app/api?type=waving&color=0:050816,50:111827,100:00f0ff&height=250&section=header&text=HERE-IS-LEO&fontSize=64&fontColor=ffffff&fontAlignY=38&animation=twinkling&desc=CODE%20%E2%80%A2%20SECURITY%20%E2%80%A2%20ENGINEERING&descAlignY=62&descSize=18" width="100%" /> <br> <a href="https://here-is-leo.ir"> <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=24&duration=3000&pause=900&color=00F0FF&center=true&vCenter=true&multiline=false&width=800&height=55&lines=Ilia+Farahani+%7C+Developer+%26+Security+Enthusiast;I+build+systems%2C+not+just+code.;Python+%E2%80%A2+Backend+%E2%80%A2+Cybersecurity+%E2%80%A2+Linux;Turning+ideas+into+real+software.;Welcome+to+my+digital+workspace." alt="Typing Animation" /> </a> <br><br> <a href="https://here-is-leo.ir"> <img src="https://img.shields.io/badge/%E2%9A%A1%20LIVE%20WEBSITE-here--is--leo.ir-00f0ff?style=for-the-badge&labelColor=050816" /> </a> <a href="https://github.com/here-is-leo"> <img src="https://img.shields.io/badge/%F0%9F%92%BB%20GITHUB-here--is--leo-ffffff?style=for-the-badge&labelColor=050816&logo=github&logoColor=white" /> </a> <img src="https://img.shields.io/badge/%F0%9F%9B%A1%EF%B8%8F%20FOCUS-CYBERSECURITY-a855f7?style=for-the-badge&labelColor=050816" /> <img src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F%20STACK-PYTHON%20%7C%20JS%20%7C%20LINUX-22c55e?style=for-the-badge&labelColor=050816" /> <br><br> <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="90%" /> </div> <br> # `> whoami` ```text Ilia Farahani ──────────────────────────────────────────────────────── Role → Developer Focus → Backend • Cybersecurity • Linux Languages → Python • JavaScript • SQL • C# Mindset → Build • Break • Learn • Improve Website → here-is-leo.ir GitHub → github.com/here-is-leo 
+ <div align="center">
 
-I don't just want code that works.
+<a href="https://here-is-leo.ir">
+  <img src="https://capsule-render.vercel.app/api?type=rect&height=220&color=0:080B16,45:111827,100:164E63&text=HERE-IS-LEO&fontColor=F8FAFC&fontSize=58&fontAlignY=43&desc=PERSONAL%20WEB%20PLATFORM%20%E2%80%94%20DESIGN%20%E2%80%A2%20CODE%20%E2%80%A2%20IDENTITY&descSize=13&descAlignY=68&animation=fadeIn" width="100%" alt="HERE-IS-LEO — Personal Web Platform" />
+</a>
 
-I want to understand why it works, how it breaks, and how to make it better.
+<br/>
 
-⚡ The Developer Behind The Code 
+**A personal web platform built as an evolving software project.**
 
-BUILD → BREAK → UNDERSTAND → REBUILD 
+A bilingual digital space for projects, engineering notes, repositories, writing, and professional identity.
 
-I'm Ilia Farahani, a developer interested in the intersection of software engineering, backend systems, cybersecurity and Linux.
+<br/>
 
-I like taking an idea that exists only in my head and turning it into something that can actually run.
+<a href="https://here-is-leo.ir"><strong>ENTER THE WEBSITE ↗</strong></a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="https://github.com/here-is-leo">GITHUB PROFILE</a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="https://github.com/here-is-leo/here-is-leo.github.io">SOURCE CODE</a>
 
-My learning philosophy is simple:
+<br/><br/>
 
-Don't memorize the technology. Understand the system behind it. 
+<img src="https://img.shields.io/badge/STATUS-ACTIVE-22C55E?style=flat-square&labelColor=0B1220" />
+<img src="https://img.shields.io/badge/ARCHITECTURE-MULTI--PAGE-38BDF8?style=flat-square&labelColor=0B1220" />
+<img src="https://img.shields.io/badge/FRONTEND-VANILLA%20JS-FACC15?style=flat-square&labelColor=0B1220" />
+<img src="https://img.shields.io/badge/LANGUAGES-FA%20%2F%20EN-A78BFA?style=flat-square&labelColor=0B1220" />
 
-That means exploring:
+</div>
 
-🐍 Python & Backend Engineering 🌐 Web Development 🗄️ SQL & Databases 🐧 Linux & System Administration 🛡️ Cybersecurity 🔌 APIs & Automation 🧠 Software Architecture ⚙️ Hardware & Embedded Experiments 🧠 How I Think 
+---
 
-🔍 Understand 
+## 01 / Project Overview
 
-How does it work?
+`here-is-leo.github.io` is the source repository of my personal website:
 
-💻 Build 
+**[here-is-leo.ir](https://here-is-leo.ir)**
 
-Can I create it?
+It is designed as more than a static profile page. The platform brings together several independent experiences under one visual identity:
 
-🧨 Break 
+- A personal profile and engineering background.
+- A curated portfolio of software and hardware projects.
+- A GitHub repository explorer.
+- A technical blog with structured post data.
+- An online résumé.
+- A bilingual interface with independent layout direction.
+- An evolving collection of standalone web applications.
 
-How does it fail?
+The project is intentionally built around native web technologies. The goal is to keep the frontend understandable, lightweight, and directly controllable without introducing a framework or build pipeline that the project does not need.
 
-🚀 Improve 
+## 02 / The Experience
 
-How can it become better?
+<div align="center">
 
+| PERSONAL IDENTITY | PROJECT SHOWCASE |
+|:---:|:---:|
+| Profile, background and skills | Projects, descriptions and live demos |
+| **ABOUT** | **PROJECTS** |
 
-┌─────────────────────┐ │ IDEA │ └──────────┬──────────┘ │ ▼ ┌─────────────────────┐ │ RESEARCH │ └──────────┬──────────┘ │ ▼ ┌─────────────────────┐ │ BUILD │ └──────────┬──────────┘ │ ▼ ┌─────────────────────┐ │ TEST │ └──────────┬──────────┘ │ ▼ ┌─────────────────────┐ │ BREAK │ └──────────┬──────────┘ │ ▼ ┌─────────────────────┐ │ IMPROVE │ └──────────┬──────────┘ │ └───────────────► 🔁 🛠️ My Arsenal 
+| KNOWLEDGE BASE | DEVELOPER WORKSPACE |
+|:---:|:---:|
+| Technical articles and notes | Repositories and résumé |
+| **BLOG** | **REPOS / RESUME** |
 
+</div>
 
+### Main routes
 
-🐍 BACKEND 
+| Route | Responsibility |
+|---|---|
+| [`/`](https://here-is-leo.ir/) | Main landing page |
+| [`about.html`](https://here-is-leo.ir/about.html) | Profile, education, skills and background |
+| [`projects.html`](https://here-is-leo.ir/projects.html) | Selected projects and live demonstrations |
+| [`repos.html`](https://here-is-leo.ir/repos.html) | GitHub repository collection |
+| [`blog.html`](https://here-is-leo.ir/blog.html) | Technical articles |
+| [`resume.html`](https://here-is-leo.ir/resume.html) | Online résumé |
+| `404.html` | Custom not-found experience |
 
-Python
-APIs
-Automation
-SQL
-Databases
+## 03 / Interface Architecture
 
-🛡️ SECURITY 
+The interface has two distinct design systems.
 
-Linux
-Kali Linux
-Networking
-Web Security
-Security Research
+<div align="center">
 
-🌐 WEB 
+### CLASSIC
 
-HTML
-CSS
-JavaScript
-Responsive UI
-Performance
+<img src="https://img.shields.io/badge/DESIGN-CLASSIC-FFFFFF?style=for-the-badge&labelColor=202020" />
 
-⚙️ TOOLS 
+A conventional visual language with a clean layout, familiar interaction patterns and restrained styling.
 
-Git
-GitHub
-VS Code
-Cloudflare
-Linux CLI
+### BAUHAUS
 
-🔥 What I Build 
+<img src="https://img.shields.io/badge/DESIGN-BAUHAUS-FACC15?style=for-the-badge&labelColor=171717" />
 
-🐍 Backend Systems 
+A more expressive visual system inspired by geometric composition, strong contrast, structured grids and primary-color accents.
 
-I enjoy building software where the interesting part happens behind the interface.
+</div>
 
-APIs Databases Authentication Automation Data Processing Service Architecture 🛡️ Security Projects 
+Users can switch between the two systems. The selected design is persisted locally, and the stylesheet resolver selects the appropriate stylesheet before the page is rendered.
 
-Security is more interesting when you actually understand the system you're defending.
+The visual architecture is based on:
 
-Linux Networking Web Security Security Tools Traffic Analysis Security Research 🌐 Web Experiences 
+- Separate stylesheets for each design system.
+- Shared page structure and behavior.
+- A persistent design preference.
+- Responsive layouts.
+- Theme controls.
+- Motion and reveal effects.
+- A reduced-motion accessibility fallback.
+
+## 04 / Language & Direction
+
+This is a bilingual interface, not simply an English page with translated labels.
+
+| Locale | Direction | Script |
+|---|---|---|
+| فارسی (`fa`) | RTL | Persian |
+| English (`en`) | LTR | Latin |
+
+Language-specific content is maintained in the frontend content source. Page components render according to the active locale.
+
+The architecture accounts for:
+
+- Direction-aware navigation.
+- Persian and English typography.
+- Language-dependent labels and descriptions.
+- Consistent page structure across both locales.
+
+## 05 / Project Showcase
+
+The portfolio is designed to represent real, independently developed projects.
+
+| Project | Domain | Live experience |
+|---|---|---|
+| **Negar** | Canvas drawing / web application | [Open ↗](https://here-is-leo.ir/Negar/) |
+| **Alborz** | Metadata forensics / privacy | [Open ↗](https://here-is-leo.ir/Alborz/) |
+| **RaiYar Roshan** | Voting and polling automation | [Open ↗](https://here-is-leo.ir/Ahmadi-Roshan) |
+| **N3XUS** | Experimental security hardware | [Open ↗](https://here-is-leo.github.io/N3XUS/) |
+| **Marshall** | Hardware / embedded experiments | [Open ↗](https://here-is-leo.github.io/Marshall/Marshall.html) |
+
+Project entries include metadata such as descriptions, technologies, dates, repository links and live destinations.
+
+The project renderer uses the active language and builds the project cards dynamically. Additional live destinations are mapped through `live-addon.js`.
+
+## 06 / Technical Structure
+
+```text
+here-is-leo.github.io/
+│
+├── index.html
+├── about.html
+├── projects.html
+├── repos.html
+├── blog.html
+├── resume.html
+├── admin.html
+├── 404.html
+│
+├── content.js
+├── blog-data.js
+├── script.js
+├── design-switcher.js
+├── live-addon.js
+├── cms-override.js
+│
+├── style.css
+├── style-classic.css
+│
+├── header.html
+├── header-nav.html
+│
+├── assets/
+│
+├── Negar/
+│
+├── llms.txt
+├── robots.txt
+├── sitemap.xml
+└── site.webmanifest
+```
+
+### Core responsibilities
+
+| File | Responsibility |
+|---|---|
+| `index.html` | Main landing page and document metadata |
+| `content.js` | Main bilingual website content |
+| `script.js` | Shared frontend behavior |
+| `design-switcher.js` | Design preference and stylesheet switching |
+| `style.css` | Bauhaus design system |
+| `style-classic.css` | Classic design system |
+| `projects.html` | Dynamic project presentation |
+| `repos.html` | Repository presentation |
+| `blog-data.js` | Blog post data |
+| `live-addon.js` | Additional project entries and live destinations |
+| `admin.html` | API-backed invitation management dashboard |
+| `404.html` | Custom error page |
+
+## 07 / System Flow
+
+```mermaid
+flowchart TD
+    A["Visitor"] --> B["HTML Pages"]
+    B --> C["Shared JavaScript"]
+    C --> D["Language Selection"]
+    C --> E["Theme & Design Selection"]
+    C --> F["Content Rendering"]
+    F --> G["Projects"]
+    F --> H["Repositories"]
+    F --> I["Blog"]
+    D --> J["Persian / RTL"]
+    D --> K["English / LTR"]
+    E --> L["Classic"]
+    E --> M["Bauhaus"]
+    G --> N["Live Project Destinations"]
+```
 
-Not every website needs a 400 MB JavaScript ecosystem.
+The site is composed of page-level HTML documents, shared frontend logic, data sources and independent stylesheets.
 
-Sometimes:
+## 08 / Engineering Decisions
 
-HTML + CSS + JavaScript = Fast Software 🔌 Experimental Projects 
+### Why Vanilla JavaScript?
 
-I also like going below the browser.
+The frontend deliberately avoids unnecessary framework dependencies.
 
-ESP32 Electronics Wireless Embedded Systems Hardware Experiments 
+This is a conscious architectural decision, not an attempt to avoid modern tooling.
 
-🚀 Featured Projects 
+For this project, native HTML, CSS and JavaScript provide:
 
-🔭 Marshall 
+- Direct control over rendering and behavior.
+- No mandatory build step.
+- A smaller dependency surface.
+- Straightforward local development.
+- Easier debugging of the actual browser runtime.
+- A simpler deployment workflow.
 
-Experimental hardware / electronics project
+### Data-driven content
 
-A hands-on project focused on experimenting with hardware, electronics and embedded concepts.
+The website separates much of its content from its presentation.
 
+`content.js` provides the main bilingual content, while `blog-data.js` stores blog entries. Page scripts use those sources to populate the relevant interface elements.
 
-🌐 V-Tunnel 
+This keeps content updates separate from structural markup.
 
-DNS • Proxy • VPN Management
+### Design persistence
 
-A Telegram Mini App ecosystem for managing networking utilities and configurations.
+The design switcher stores the selected design in browser storage and resolves the stylesheet before rendering. This avoids unnecessarily showing one design before switching to another.
 
-Python Telegram Bot Mini App DNS Proxy V2Ray 
-🧠 N3XUS 
+## 09 / Search & Discoverability
 
-Experimental Security Hardware
+The repository includes several files dedicated to how the website is understood by search engines and other software:
 
-A multi-component hardware project combining embedded systems, wireless modules and display interfaces.
+| File / Feature | Purpose |
+|---|---|
+| `sitemap.xml` | Declares discoverable website URLs |
+| `robots.txt` | Crawler access rules |
+| `llms.txt` | Structured site information for language-model crawlers |
+| Canonical URLs | Preferred page addresses |
+| Open Graph | Social sharing metadata |
+| JSON-LD | Structured entity and website information |
+| `site.webmanifest` | Web application metadata |
 
-ESP32 NRF24 CC1101 TFT OLED SD 
+The main pages also define page-specific metadata rather than relying exclusively on a single global description.
 
-📊 GitHub 
+## 10 / Local Development
 
+### Requirements
 
+- Git
+- A modern web browser
+- Python or Node.js for a local static server
 
+### Clone
 
+```bash
+git clone https://github.com/here-is-leo/here-is-leo.github.io.git
 
-📂 Portfolio Architecture here-is-leo.github.io/ │ ├── 🌐 index.html │ └── Main experience │ ├── 👤 about.html │ └── About & engineering philosophy │ ├── 💼 projects.html │ └── Project showcase │ ├── 📦 repos.html │ └── GitHub repository explorer │ ├── 📝 blog.html │ └── Technical blog │ ├── 📄 resume.html │ └── Resume / printable profile │ ├── 🔐 admin.html │ └── Administration interface │ ├── ⚡ content.js │ └── Bilingual content source │ ├── 📚 blog-data.js │ └── Blog content │ ├── ⚙️ script.js │ └── Application logic │ └── 🎨 style.css └── Design system ⚡ Why Zero Framework? 
+cd here-is-leo.github.io
+```
 
-Because more technology doesn't automatically mean better engineering.
+### Run with Python
 
-This website intentionally avoids unnecessary frontend complexity.
+```bash
+python -m http.server 8000
+```
 
-React ❌ Vue ❌ Angular ❌ Webpack ❌ Vite ❌ Babel ❌ HTML ✅ CSS ✅ JavaScript ✅ 
+### Or use Node.js
 
-The result:
+```bash
+npx serve .
+```
 
-LESS │ ┌────────▼────────┐ │ DEPENDENCIES │ └────────┬────────┘ │ ▼ LESS COMPLEXITY │ ▼ FASTER START │ ▼ EASIER DEBUG │ ▼ BETTER CONTROL 🌍 Bilingual By Design 
+Open:
 
-The portfolio isn't simply translated.
+```text
+http://localhost:8000
+```
 
-It is designed to understand two writing directions:
+No dependency installation or frontend build command is required for the static website.
 
-🇬🇧 English ↓ LTR 🇮🇷 فارسی ↓ RTL 
+## 11 / External Services
 
-Language switching happens without forcing a full page reload.
+Some parts of the website communicate with services outside this repository.
 
-🎨 Design Philosophy 
+For example, the invitation management dashboard in `admin.html` communicates with the API hosted at:
 
-The interface combines:
+```text
+https://date.here-is-leo.ir
+```
 
-┌───────────────────────────────────────────┐ │ │ │ Glassmorphism │ │ Neon Accents │ │ Dark UI │ │ Micro Animations │ │ Responsive Layout │ │ Dynamic Components │ │ Minimal Dependencies │ │ │ └───────────────────────────────────────────┘ 
+The static website and its API-backed features should therefore be considered separate deployment components.
 
-The goal isn't to make everything move.
+## 12 / Design Principles
 
-The goal is to make movement mean something.
+```text
+CLARITY OVER COMPLEXITY
+CONTROL OVER CONVENIENCE
+NATIVE WEB OVER UNNECESSARY ABSTRACTION
+FUNCTION OVER DECORATION
+```
 
-🔐 Security Mindset 
+The project evolves through real implementation rather than a fixed template.
 
-I approach security from both sides:
+Its design and engineering decisions are guided by a few principles:
 
-┌─────────────────┐ │ SYSTEM │ └────────┬────────┘ │ ┌──────────┴──────────┐ ▼ ▼ 🛡️ DEFEND 🧨 BREAK │ │ └──────────┬──────────┘ ▼ UNDERSTAND │ ▼ IMPROVE 
+- Keep the interface coherent across pages.
+- Make language and direction first-class concerns.
+- Avoid dependencies without a clear purpose.
+- Keep project information maintainable.
+- Treat performance, accessibility and usability as engineering concerns.
+- Let visual design support the content instead of competing with it.
 
-Security isn't just about running tools.
+---
 
-It's about understanding:
+<div align="center">
 
-How the system works ↓ Where assumptions exist ↓ Where failures happen ↓ How they can be prevented 🧪 Local Development 
+## HERE-IS-LEO
 
-Clone the repository:
+**A digital workspace. An evolving engineering project.**
 
-git clone https://github.com/here-is-leo/here-is-leo.github.io.git cd here-is-leo.github.io 
+<br/>
 
-Run locally:
+<a href="https://here-is-leo.ir">
+  <img src="https://img.shields.io/badge/EXPLORE%20THE%20WEBSITE-00D4FF?style=for-the-badge&logo=googlechrome&logoColor=07111F&labelColor=07111F" />
+</a>
 
-python3 -m http.server 8000 
+<br/><br/>
 
-Or:
+<a href="https://github.com/here-is-leo">GitHub</a>
+&nbsp;·&nbsp;
+<a href="https://here-is-leo.ir">Website</a>
+&nbsp;·&nbsp;
+<a href="mailto:ilyafarahanii@gmail.com">Contact</a>
 
-npx serve . 
+<br/><br/>
 
-Then:
+<sub>Designed and engineered by Ilia Farahani (Leo).</sub>
 
-http://localhost:8000 ⚙️ Configuration Content 
+<sub>© 2026 HERE-IS-LEO. All rights reserved.</sub>
 
-Main bilingual content:
-
-content.js 
-
-Structure:
-
-hero about skills projects contact 
-
-Languages:
-
-fa → RTL en → LTR ➕ Add A Project { icon: "fas fa-code", title: "Project Name", date: "2026", desc: "Short technical description.", tech: [ "Python", "FastAPI", "Linux" ], url: "https://github.com/here-is-leo/PROJECT" } 🧠 My Rule 
-
-Don't chase technologies. Understand systems. 
-Learn the fundamentals. Build real things. Break your own assumptions. Keep improving. 
-
-🇮🇷 نسخه فارسی 👋 من کی هستم؟ 
-
-من ایلیا فراهانی هستم، برنامه‌نویسی که بیشتر به Backend، Python، لینوکس، امنیت سایبری و ساخت پروژه‌های واقعی علاقه دارد.
-
-برای من برنامه‌نویسی فقط نوشتن کد نیست.
-
-ایده ↓ تحقیق ↓ ساخت ↓ تست ↓ خراب کردن ↓ فهمیدن ↓ بهبود 
-
-هدف این است که فقط مصرف‌کننده‌ی تکنولوژی نباشم.
-
-می‌خواهم بفهمم پشت تکنولوژی چه اتفاقی می‌افتد.
-
-🛡️ تمرکز اصلی 🐍 Python ⚙️ Backend 🗄️ SQL & Databases 🐧 Linux 🛡️ Cybersecurity 🌐 Web Development 🔌 APIs 🧠 Software Engineering 🚀 پروژه‌ها 🔭 Marshall 
-
-پروژه‌ی آزمایشی سخت‌افزاری و الکترونیکی برای تجربه‌ی عملی با قطعات و سیستم‌های Embedded.
-
-🌐 V-Tunnel 
-
-یک سیستم مبتنی بر Telegram Mini App برای مدیریت ابزارها و کانفیگ‌های شبکه شامل DNS، Proxy و V2Ray.
-
-🧠 N3XUS 
-
-پروژه‌ی سخت‌افزاری آزمایشی با تمرکز روی ESP32، ارتباطات بی‌سیم و تجهیزات جانبی مختلف.
-
-⚡ فلسفه‌ی من 
-
-فریم‌ورک بیشتر، الزاماً مهندسی بهتر نیست.
-
-گاهی بهترین راه این است که مسئله را با ساده‌ترین ابزار مناسب حل کنیم.
-
-سادگی ↓ درک بهتر ↓ کنترل بیشتر ↓ Debug آسان‌تر ↓ سیستم بهتر 🌐 ارتباط با من 
-
-
-BUILD SOMETHING WORTH REMEMBERING. 
-
-
-
-© 2026 Ilia Farahani · Built with curiosity · Powered by code
-
-``` 
+</div>
