@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+<script>
+  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
+  (function () {
+    try {
+      if (sessionStorage.getItem('motion-transition') === '1') {
+        var c = document.createElement('div');
+        c.className = 'motion-curtain is-cover';
+        c.setAttribute('aria-hidden', 'true');
+        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+        document.documentElement.appendChild(c);
+        document.documentElement.classList.add('motion-transition');
+        /* safety net: if motion.js never loads, uncover anyway */
+        setTimeout(function () {
+          if (c.classList.contains('is-cover')) {
+            c.remove();
+            document.documentElement.classList.remove('motion-transition');
+            document.body.classList.remove('preload-lock');
+          }
+        }, 4000);
+      }
+    } catch (e) {}
+  })();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -42,6 +65,8 @@
     document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
   })();
   </script>
+
+  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
   <script src="design-switcher.js" defer></script>
@@ -87,6 +112,8 @@
     </ol>
   </nav>
 
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
   <main>
     <section class="about-hero">
       <div class="container">
@@ -126,6 +153,8 @@
   <footer>
     <div class="container" id="footer-text"></div>
   </footer>
+    </div>
+  </div>
 
   <script src="blog-data.js"></script>
   <script src="content.js"></script>
@@ -175,11 +204,14 @@
         pagination.querySelectorAll('.page-btn').forEach(btn => btn.addEventListener('click', function() {
           currentPage = parseInt(this.dataset.page);
           renderBlog();
-          window.scrollTo({ top: document.querySelector('.blog-grid').offsetTop - 100, behavior: 'smooth' });
+          if (window.SiteMotion) SiteMotion.scrollTo('.blog-grid');
+          else window.scrollTo({ top: document.querySelector('.blog-grid').offsetTop - 100, behavior: 'smooth' });
         }));
       } else pagination.innerHTML = '';
 
       setTimeout(() => { document.querySelectorAll('.blog-post-card').forEach((c, i) => setTimeout(() => c.classList.add('visible'), 60 + i * 60)); }, 100);
+      // let the GSAP layer animate the freshly rendered cards
+      document.dispatchEvent(new CustomEvent('blog:rendered'));
     }
 
     function initFilters() {
@@ -206,6 +238,7 @@
       `;
       document.body.appendChild(overlay);
       document.body.style.overflow = 'hidden';
+      if (window.SiteMotion) SiteMotion.openOverlay(overlay);
       const url = new URL(window.location.href);
       url.searchParams.set('post', id);
       window.history.pushState({}, '', url);
@@ -213,7 +246,10 @@
 
     function closePostOverlay() {
       const overlay = document.getElementById('post-overlay');
-      if (overlay) { overlay.remove(); document.body.style.overflow = ''; const url = new URL(window.location.href); url.searchParams.delete('post'); window.history.pushState({}, '', url); }
+      if (!overlay) return;
+      const done = () => { overlay.remove(); document.body.style.overflow = ''; const url = new URL(window.location.href); url.searchParams.delete('post'); window.history.pushState({}, '', url); };
+      if (window.SiteMotion) SiteMotion.closeOverlay(overlay, done);
+      else done();
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -245,5 +281,13 @@
     .page-btn:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 0 var(--bh-red); }
     .page-btn.active { background: var(--bh-red); color: var(--bh-white); border-color: var(--bh-black); box-shadow: 3px 3px 0 0 var(--bh-black); }
   </style>
+  <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollSmoother.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
+  <script src="motion.js?v=20261231" defer></script>
 </body>
 </html>

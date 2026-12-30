@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+<script>
+  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
+  (function () {
+    try {
+      if (sessionStorage.getItem('motion-transition') === '1') {
+        var c = document.createElement('div');
+        c.className = 'motion-curtain is-cover';
+        c.setAttribute('aria-hidden', 'true');
+        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+        document.documentElement.appendChild(c);
+        document.documentElement.classList.add('motion-transition');
+        /* safety net: if motion.js never loads, uncover anyway */
+        setTimeout(function () {
+          if (c.classList.contains('is-cover')) {
+            c.remove();
+            document.documentElement.classList.remove('motion-transition');
+            document.body.classList.remove('preload-lock');
+          }
+        }, 4000);
+      }
+    } catch (e) {}
+  })();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -55,6 +78,8 @@
     document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
   })();
   </script>
+
+  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
   <script src="design-switcher.js" defer></script>
@@ -142,11 +167,13 @@
     </nav>
   </header>
 
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
   <main>
     <section id="home" class="hero">
       <div class="container hero-inner">
         <div class="hero-text" id="hero-content"></div>
-        <div class="hero-avatar" id="hero-avatar"></div>
+        <div class="hero-avatar" id="hero-avatar" data-speed="0.9"></div>
       </div>
     </section>
 
@@ -279,6 +306,8 @@
   <footer>
     <div class="container" id="footer-text"></div>
   </footer>
+    </div>
+  </div>
 
   <script>window.SITE_ASSET_VER = "20260904b";</script>
   <script src="content.js?v=20260904b"></script>
@@ -362,5 +391,13 @@
       setTimeout(function () { applyFallback('timeout'); }, 1500);
     })();
   </script>
+  <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollSmoother.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
+  <script src="motion.js?v=20261231" defer></script>
 </body>
 </html>

@@ -107,6 +107,20 @@ The visual architecture is based on:
 - Motion and reveal effects.
 - A reduced-motion accessibility fallback.
 
+### Motion layer (GSAP)
+
+All motion is driven by **GSAP 3** (`motion.js` + `motion.css`), vendored in `assets/vendor/gsap/` so no CDN is required:
+
+| Plugin | Used for |
+|---|---|
+| ScrollTrigger | scroll-driven reveals, counters, skill bars, header hide/show, progress bar |
+| ScrollSmoother | inertia scrolling + `data-speed` parallax (desktop only, never on `resume.html`) |
+| SplitText | word-masked headings (words only — Persian letter joining is preserved) |
+| DrawSVGPlugin | icons draw themselves as cards enter |
+| ScrollToPlugin | smooth in-page anchors |
+
+The layer adapts to both design systems (classic = soft rise/fade, bauhaus = hard slide/snap), mirrors for RTL/LTR, and steps aside entirely for `prefers-reduced-motion`, touch devices and printing. If GSAP fails to load, `script.js` falls back to its original CSS/IntersectionObserver reveals. See `MOTION.md` for details.
+
 ## 04 / Language & Direction
 
 This is a bilingual interface, not simply an English page with translated labels.
@@ -161,15 +175,17 @@ here-is-leo.github.io/
 ├── design-switcher.js
 ├── live-addon.js
 ├── cms-override.js
+├── motion.js
 │
 ├── style.css
 ├── style-classic.css
+├── motion.css
 │
 ├── header.html
 ├── header-nav.html
 │
 ├── assets/
-│
+│   └── vendor/gsap/
 ├── Negar/
 │
 ├── llms.txt
@@ -188,6 +204,9 @@ here-is-leo.github.io/
 | `design-switcher.js` | Design preference and stylesheet switching |
 | `style.css` | Bauhaus design system |
 | `style-classic.css` | Classic design system |
+| `motion.js` | GSAP motion layer: preloader, curtain transitions, hero intro, scroll reveals, cursor |
+| `motion.css` | Styles that belong to the motion layer (curtain, progress bar, split words, confetti) |
+| `assets/vendor/gsap/` | GSAP 3 core + plugins, served locally |
 | `projects.html` | Dynamic project presentation |
 | `repos.html` | Repository presentation |
 | `blog-data.js` | Blog post data |

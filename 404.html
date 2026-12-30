@@ -615,5 +615,50 @@
 
     <div class="footer-caption">LOST IN THE SYSTEM · 404</div>
   </main>
+  <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
+  <script src="assets/vendor/gsap/gsap.min.js"></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/gsap/SplitText.min.js"></script>
+  <script id="motion-404">
+/* 404 page — GSAP intro (inline) */
+(function () {
+  if (!window.gsap) return;
+  gsap.registerPlugin(SplitText);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var page = document.querySelector('.page');
+  if (!page) return;
+  page.style.animation = 'none';
+  var code = document.querySelector('.error-code');
+  var chars = [];
+  if (code && window.SplitText) {
+    chars = new SplitText(code, { type: 'chars', charsClass: 'motion-digit' }).chars;
+    /* the digits use gradient text; once split, each char needs its own gradient */
+    var st = document.createElement('style');
+    st.textContent =
+      '.error-code .motion-digit{display:inline-block;background-image:linear-gradient(145deg,var(--text) 8%,var(--accent-2) 50%,var(--accent) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;}';
+    document.head.appendChild(st);
+  }
+  gsap.set(page, { opacity: 1 });
+  var btns = document.querySelectorAll('.actions .btn');
+  gsap.set(btns, { transition: 'none' }); /* keep CSS transitions from corrupting GSAP's start values */
+  var tl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.8 } });
+  tl.from('.brand', { y: -24, opacity: 0, duration: 0.6 })
+    .from('.eyebrow', { y: 16, opacity: 0, duration: 0.6 }, '-=0.3')
+    .from(chars, { yPercent: 120, opacity: 0, rotationX: -80, stagger: 0.12, duration: 0.9, ease: 'back.out(1.6)' }, '-=0.25')
+    .from('.description h1', { y: 20, opacity: 0 }, '-=0.4')
+    .from('.description p', { y: 16, opacity: 0 }, '-=0.55')
+    .from(btns, { y: 18, opacity: 0, stagger: 0.08, onComplete: function () { gsap.set(btns, { clearProps: 'transition' }); } }, '-=0.45')
+    .from('.divider', { scaleX: 0, transformOrigin: '50% 50%', duration: 0.7 }, '-=0.35')
+    .from('.footer-links a', { y: 10, opacity: 0, stagger: 0.05 }, '-=0.45')
+    .from('.footer-caption', { opacity: 0, duration: 0.6 }, '-=0.2');
+  // gentle glitch pulse on the digits every few seconds
+  if (chars.length) {
+    gsap.timeline({ repeat: -1, repeatDelay: 3.2, delay: 2.4 })
+      .to(chars, { xPercent: -6, duration: 0.05, stagger: 0.02, ease: 'none' })
+      .to(chars, { xPercent: 6, duration: 0.05, stagger: 0.02, ease: 'none' })
+      .to(chars, { xPercent: 0, duration: 0.08, ease: 'power2.out' });
+  }
+})();
+  </script>
 </body>
 </html>

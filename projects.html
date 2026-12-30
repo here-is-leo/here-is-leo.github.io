@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+<script>
+  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
+  (function () {
+    try {
+      if (sessionStorage.getItem('motion-transition') === '1') {
+        var c = document.createElement('div');
+        c.className = 'motion-curtain is-cover';
+        c.setAttribute('aria-hidden', 'true');
+        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+        document.documentElement.appendChild(c);
+        document.documentElement.classList.add('motion-transition');
+        /* safety net: if motion.js never loads, uncover anyway */
+        setTimeout(function () {
+          if (c.classList.contains('is-cover')) {
+            c.remove();
+            document.documentElement.classList.remove('motion-transition');
+            document.body.classList.remove('preload-lock');
+          }
+        }, 4000);
+      }
+    } catch (e) {}
+  })();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -42,6 +65,8 @@
     document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
   })();
   </script>
+
+  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
   <script src="design-switcher.js" defer></script>
@@ -87,6 +112,8 @@
     </ol>
   </nav>
 
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
   <main>
     <section class="about-hero">
       <div class="container">
@@ -117,6 +144,8 @@
   <footer>
     <div class="container" id="footer-text"></div>
   </footer>
+    </div>
+  </div>
 
   <script src="content.js"></script>
   <script src="script.js"></script>
@@ -164,6 +193,9 @@
                '</div>';
       }).join('');
 
+      // let the GSAP layer animate the freshly rendered cards
+      document.dispatchEvent(new CustomEvent('projects:rendered'));
+
       setTimeout(function () {
         document.querySelectorAll('.project-card').forEach(function (card, i) {
           setTimeout(function () { card.classList.add('visible'); }, 60 + i * 50);
@@ -177,5 +209,13 @@
       if (e.detail && e.detail.page === 'projects') renderProjectsPage();
     });
   </script>
+  <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollSmoother.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
+  <script src="motion.js?v=20261231" defer></script>
 </body>
 </html>
