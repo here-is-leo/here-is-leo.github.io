@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
@@ -39,37 +54,48 @@
   <meta name="author" content="Ilia Farahani" />
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, here-is-leo, پروژه‌های برنامه‌نویسی, امنیت وب" />
-  <link rel="canonical" href="https://www.here-is-leo.ir/projects.html" />
+  <link rel="canonical" href="https://here-is-leo.ir/projects.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="پروژه‌های ایلیا فراهانی" />
   <meta property="og:description" content="پروژه‌های شاخص ایلیا فراهانی — امنیت وب، IoT و برنامه‌نویسی." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/projects.html" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:url" content="https://here-is-leo.ir/projects.html" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <!-- ====== BREADCRUMB STRUCTURED DATA ====== -->
   <script type="application/ld+json">
@@ -77,11 +103,17 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://www.here-is-leo.ir/" },
-      { "@type": "ListItem", "position": 2, "name": "پروژه‌ها", "item": "https://www.here-is-leo.ir/projects.html" }
+      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://here-is-leo.ir/" },
+      { "@type": "ListItem", "position": 2, "name": "پروژه‌ها", "item": "https://here-is-leo.ir/projects.html" }
     ]
   }
   </script>
+  <noscript>
+    <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+  </noscript>
 </head>
 <body data-page="projects">
   <header class="site-header">
@@ -107,8 +139,8 @@
 
   <nav class="breadcrumbs container" aria-label="مسیر صفحه">
     <ol>
-      <li><a href="index.html">خانه</a></li>
-      <li aria-current="page">پروژه‌ها</li>
+      <li><a href="index.html" data-breadcrumb-home>خانه</a></li>
+      <li aria-current="page" data-breadcrumb-current>پروژه‌ها</li>
     </ol>
   </nav>
 
@@ -124,7 +156,8 @@
 
     <section>
       <div class="container">
-        <div class="projects-grid" id="projects-grid"></div>
+        <h2 class="sr-only" data-i18n="listTitle">فهرست پروژه‌ها</h2>
+        <div class="projects-grid" id="projects-grid"><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/negar" target="_blank" rel="noopener">🎨 نگار</a><span class="project-date">۱۴۰۵</span></div><p>تخته سفید حرفه‌ای تحت وب — رسم دست‌آزاد با موتور سفارشی، آپلود PDF و تصویر، ابزار متن پیشرفته، ۹ ابزار ترسیم، خروجی PNG و PDF، ذخیره‌سازی خودکار و پشتیبانی از حالت تاریک. کاملاً بدون فریم‌ورک.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/negar" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.ir/Negar" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Paris" target="_blank" rel="noopener">🔍 Paris</a><span class="project-date">۱۴۰۵</span></div><p>اسکنر خودکار و حرفه‌ای آسیب‌پذیری‌های وب با بیش از ۱۲ تست پیشرفته و داشبورد بلادرنگ — با پیکربندی صفر، طراحی‌شده برای پژوهشگران امنیتی و تست‌کنندگان نفوذ.</p><div class="tech-tags"><span>Python</span><span>FastAPI</span><span>WebSocket</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Paris" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Alexandria" target="_blank" rel="noopener">🏛️ Alexandria</a><span class="project-date">۱۴۰۵</span></div><p>نمایشگر فعالیت آزمایشگاهی و دوزبانه برای آموزش امنیت سایبری مجاز — ثبت و خروج خودکار ۹ نوع لاگ: کیبورد، پنجره، مرورگر، کلیپ‌بورد، فرآیند، USB، سیستم و…</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Alexandria" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/pos-system" target="_blank" rel="noopener">🛒 pos-system</a><span class="project-date">۱۴۰۵</span></div><p>سیستم جامع فروش و مدیریت انبار با ۴ اپلیکیشن مستقل — بک‌اند API، پنل ادمین، سیستم فروشنده و انباردار؛ با Node.js، Express، Prisma و Next.js و پشتیبانی کامل RTL.</p><div class="tech-tags"><span>Node.js</span><span>Express</span><span>Prisma</span><span>SQLite</span><span>React</span><span>Next.js</span><span>TypeScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/pos-system" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/expense-tracker" target="_blank" rel="noopener">💰 expense-tracker</a><span class="project-date">۱۴۰۵</span></div><p>ردیاب هزینه شخصی — API در ASP.NET Core 8 با فرانت‌اند React، احراز هویت JWT، دسته‌بندی تراکنش‌ها و نمای کلی مالی.</p><div class="tech-tags"><span>C#</span><span>.NET</span><span>SQL Server</span><span>React</span><span>Swagger</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/expense-tracker" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/pasargad" target="_blank" rel="noopener">📈 pasargad</a><span class="project-date">دی ۱۴۰۵</span></div><p>موتور هوش بازار برای تولید سیگنال‌های یادگیری ماشین در بازار ارز (FX) — آموزشی و بدون معامله واقعی. از پروژه‌های پین‌شده گیت‌هاب من.</p><div class="tech-tags"><span>Python</span><span>Machine Learning</span><span>Pandas</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/pasargad" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/KillShot" target="_blank" rel="noopener">🎯 KillShot</a><span class="project-date">آذر ۱۴۰۵</span></div><p>آزمایشگاه شبیه‌سازی مهاجم در محیط ایزوله (سندباکس) — شبیه‌سازی چرخه کامل یک کمپین حمله از شناسایی تا پس از بهره‌برداری، متناظر با MITRE ATT&amp;CK؛ صرفاً برای آموزش و پژوهش.</p><div class="tech-tags"><span>Python</span><span>MITRE ATT&amp;CK</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/KillShot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Hess-Shimi" target="_blank" rel="noopener">🏭 Hess-Shimi</a><span class="project-date">آذر ۱۴۰۵</span></div><p>وب‌سایت رسمی دوزبانه شرکت تولیدی حس شیمی — طراحی و توسعه کامل با HTML و CSS خالص، بدون فریم‌ورک.</p><div class="tech-tags"><span>HTML</span><span>CSS</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Hess-Shimi" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Moscow" target="_blank" rel="noopener">🔒 Moscow</a><span class="project-date">۱۴۰۵</span></div><p>افزونه تحقیقاتی امنیتی وردپرس با قابلیت‌های چند-در‌پشتی، خودتخریبی زمان‌بندی‌شده و صفحه دیفیس — صرفاً برای اهداف آموزشی و پژوهشی.</p><div class="tech-tags"><span>PHP</span><span>WordPress</span><span>Security Research</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Moscow" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Alborz" target="_blank" rel="noopener">🕵️ Alborz</a><span class="project-date">۱۴۰۵</span></div><p>جعبه‌ابزار مدرن و حریم‌خصوصی‌محور برای استخراج، تحلیل، امتیازدهی، ویرایش و حذف متادیتای EXIF/GPS/IPTC/XMP از تصاویر، ویدیوها و فایل‌های صوتی — با رابط وب دوزبانه و CLI.</p><div class="tech-tags"><span>Python</span><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Alborz" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/overthewire-natas" target="_blank" rel="noopener">🕸️ overthewire-natas</a><span class="project-date">۱۴۰۵</span></div><p>راهنمای دوزبانه و گام‌به‌گام برای سطوح ۰۰ تا ۳۴ چالش Natas در OverTheWire — تحلیل آسیب‌پذیری، استراتژی‌های دفاعی و مثال‌های کد.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Web Security</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/overthewire-natas" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/overthewire-natas/fa-natas" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/V-Tunnel" target="_blank" rel="noopener">🌐 V-Tunnel</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>مینی‌اپ تلگرام برای مدیریت DNS، پروکسی و VPN — سرورهای DNS عمومی، پروکسی‌های MTProto و کانفیگ‌های V2Ray.</p><div class="tech-tags"><span>Python</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Telegram API</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/V-Tunnel" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/N3XUS" target="_blank" rel="noopener">⚡ N3XUS V7.1</a><span class="project-date">۱۴۰۵</span></div><p>سامانه کنترل مبتنی بر آردوینو (نسخه ۷.۱) با رابط وب، پایش سریال و یکپارچه‌سازی سخت‌افزار — مناسب پروژه‌های IoT و اتوماسیون.</p><div class="tech-tags"><span>Arduino (C/C++)</span><span>HTML</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/N3XUS" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Marshall" target="_blank" rel="noopener">🔧 Marshall</a><span class="project-date">۱۴۰۵</span></div><p>سامانه کنترل ماژولار مبتنی بر آردوینو/ESP32 با پیکربندی قابل‌تنظیم و مستندسازی جامع — شامل ابزار تست امنیت RF در باند ۲.۴ گیگاهرتز.</p><div class="tech-tags"><span>Arduino (C/C++)</span><span>HTML</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Marshall" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/Marshall/Marshall.html" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/sqlserver-book" target="_blank" rel="noopener">📖 sqlserver-book</a><span class="project-date">۱۴۰۵</span></div><p>کتاب کامل SQL Server در ۵۱ صفحه — آموزش عمیق پایگاه داده به فارسی و انگلیسی، تک‌فایل، بدون وابستگی خارجی، با تم تاریک/روشن و ناوبری با کیبورد.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SQL Server</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/sqlserver-book" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/sqlserver-book/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/kali-linux-complete-guide" target="_blank" rel="noopener">📚 kali-linux-complete-guide</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>راهنمای آموزشی جامع (بیش از ۴۰ صفحه) ابزارهای Kali Linux — Nmap، Metasploit، Wireshark، John the Ripper.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Kali Linux</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/kali-linux-complete-guide" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/kali-linux-complete-guide/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/ilia-cms" target="_blank" rel="noopener">🗂️ ilia-cms</a><span class="project-date">۱۴۰۵</span></div><p>سیستم مدیریت محتوا (CMS) اختصاصی برای سایت شخصی ایلیا فراهانی.</p><div class="tech-tags"><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/ilia-cms" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/Bale-Bot" target="_blank" rel="noopener">🤖 Bale-Bot</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>پروژه اولیه ربات پیام‌رسان هوشمند برای پلتفرم بله — در حال توسعه با قابلیت‌های جدید.</p><div class="tech-tags"><span>Python</span><span>Bale API</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Bale-Bot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="https://github.com/here-is-leo/inventory-bot" target="_blank" rel="noopener">📦 inventory-bot</a><span class="project-date">۱۴۰۵</span></div><p>ربات مدیریت موجودی و انبار — یک ابزار کاربردی برای پیگیری و مدیریت کالاها با گزارش‌گیری خودکار.</p><div class="tech-tags"><span>Python</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/inventory-bot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><span class="project-title-link">🗳️ رأی‌یار روشن</span><span class="project-date">۱۴۰۵</span></div><p>ربات رأی‌گیری و نظرسنجی تمام‌عیار برای پیام‌رسان بله — انتخابات شورای دانش‌آموزی با ورود کد ملی، دو نوع نظرسنجی، پنل ادمین اختصاصی، آمار زنده، ورود/خروجی اکسل و مقاومت در برابر ری‌استارت.</p><div class="tech-tags"><span>Python</span><span>Balethon</span><span>SQLAlchemy</span><span>SQLite</span></div><div class="project-links"></div></div></div>
       </div>
     </section>
 
@@ -132,83 +165,24 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3>همه مخازن را ببینید</h3>
-            <p>فهرست کامل مخازن گیت‌هاب من شامل ابزارهای امنیتی، سیستم‌های کنترل و پروژه‌های آموزشی.</p>
+            <h3 data-i18n="ctaTitle">همه مخازن را ببینید</h3>
+            <p data-i18n="ctaDesc">فهرست کامل مخازن گیت‌هاب من شامل ابزارهای امنیتی، سیستم‌های کنترل و پروژه‌های آموزشی.</p>
           </div>
-          <a href="repos.html" class="btn btn-primary">مشاهده ریپوها</a>
+          <a href="repos.html" data-i18n="cta1" class="btn btn-primary">مشاهده ریپوها</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container" id="footer-text"></div>
+    <div class="container" id="footer-text">© 2027 ایلیا فراهانی</div>
   </footer>
     </div>
   </div>
 
-  <script src="content.js"></script>
-  <script src="script.js"></script>
-  <script src="live-addon.js"></script>
-  <script>
-    function renderProjectsPage() {
-      var grid = document.getElementById('projects-grid');
-      if (!grid) return;
-
-      var lang = (typeof getLang === 'function') ? getLang() : 'fa';
-      var data = (typeof SITE !== 'undefined') ? SITE[lang] : null;
-      if (!data || !data.projects || !data.projects.items) return;
-
-      var titleEl = document.getElementById('projects-hero-title');
-      var subEl = document.getElementById('projects-hero-subtitle');
-      if (titleEl) titleEl.textContent = data.projects.title;
-      if (subEl) subEl.textContent = data.projects.subtitle;
-
-      var footerEl = document.getElementById('footer-text');
-      if (footerEl && data.footer) footerEl.textContent = data.footer;
-
-      grid.innerHTML = data.projects.items.map(function (p, i) {
-        var icon = p.icon ? p.icon + ' ' : '';
-        var dateHtml = p.date ? '<span class="project-date">' + p.date + '</span>' : '';
-        var techHtml = (p.tech && p.tech.length)
-          ? '<div class="tech-tags">' + p.tech.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>'
-          : '';
-        var linkHtml = p.url
-          ? '<a href="' + p.url + '" target="_blank" rel="noopener" class="project-link">' +
-              (lang === 'fa' ? 'مشاهده در گیت‌هاب ↗' : 'View on GitHub ↗') + '</a>'
-          : '';
-        var liveHtml = p.live
-          ? '<a href="' + p.live + '" target="_blank" rel="noopener" class="project-link project-link-live live-preview-trigger">' +
-              (lang === 'fa' ? '🌐 مشاهده سایت ↗' : '🌐 Live Demo ↗') + '</a>'
-          : '';
-
-        return '<div class="project-card reveal reveal-delay-' + (i % 4) + '">' +
-                 '<div class="project-head">' +
-                   '<h3>' + icon + p.title + '</h3>' +
-                   dateHtml +
-                 '</div>' +
-                 '<p>' + p.desc + '</p>' +
-                 techHtml +
-                 '<div class="project-links">' + linkHtml + liveHtml + '</div>' +
-               '</div>';
-      }).join('');
-
-      // let the GSAP layer animate the freshly rendered cards
-      document.dispatchEvent(new CustomEvent('projects:rendered'));
-
-      setTimeout(function () {
-        document.querySelectorAll('.project-card').forEach(function (card, i) {
-          setTimeout(function () { card.classList.add('visible'); }, 60 + i * 50);
-        });
-      }, 100);
-    }
-
-    document.addEventListener('DOMContentLoaded', renderProjectsPage);
-
-    document.addEventListener('site:rendered', function (e) {
-      if (e.detail && e.detail.page === 'projects') renderProjectsPage();
-    });
-  </script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
+  <script src="live-addon.js?v=20270101b"></script>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -216,6 +190,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

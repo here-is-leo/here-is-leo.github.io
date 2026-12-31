@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
@@ -40,40 +55,51 @@
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, ایلیا عزیزابادی, here-is-leo, بیوگرافی, برنامه‌نویس Python, متخصص امنیت وب, لینوکس, Kali Linux" />
 
-  <link rel="canonical" href="https://www.here-is-leo.ir/about.html" />
+  <link rel="canonical" href="https://here-is-leo.ir/about.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="درباره ایلیا فراهانی (ایلیا عزیزآبادی) | برنامه‌نویس و متخصص امنیت" />
   <meta property="og:description" content="بیوگرافی، تحصیلات، دوره‌ها و مهارت‌های ایلیا فراهانی (ایلیا عزیزآبادی)." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/about.html" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:url" content="https://here-is-leo.ir/about.html" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="twitter:title" content="درباره ایلیا فراهانی | برنامه‌نویس و متخصص امنیت" />
   <meta name="twitter:description" content="بیوگرافی، تحصیلات و مهارت‌های ایلیا فراهانی (ایلیا عزیزآبادی)." />
 
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <script type="application/ld+json">
   {
@@ -81,7 +107,7 @@
     "@type": "Person",
     "name": "Ilia Farahani",
     "alternateName": ["ایلیا فراهانی", "ایلیا عزیزآبادی", "ایلیا عزیزابادی", "here-is-leo"],
-    "url": "https://www.here-is-leo.ir/",
+    "url": "https://here-is-leo.ir/",
     "sameAs": ["https://github.com/here-is-leo"],
     "email": "mailto:ilyafarahanii@gmail.com",
     "jobTitle": "Python & C# Developer",
@@ -96,11 +122,17 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://www.here-is-leo.ir/" },
-      { "@type": "ListItem", "position": 2, "name": "درباره من", "item": "https://www.here-is-leo.ir/about.html" }
+      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://here-is-leo.ir/" },
+      { "@type": "ListItem", "position": 2, "name": "درباره من", "item": "https://here-is-leo.ir/about.html" }
     ]
   }
   </script>
+  <noscript>
+    <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+  </noscript>
 </head>
 <body data-page="about">
   <header class="site-header">
@@ -126,8 +158,8 @@
 
   <nav class="breadcrumbs container" aria-label="مسیر صفحه">
     <ol>
-      <li><a href="index.html">خانه</a></li>
-      <li aria-current="page">درباره من</li>
+      <li><a href="index.html" data-breadcrumb-home>خانه</a></li>
+      <li aria-current="page" data-breadcrumb-current>درباره من</li>
     </ol>
   </nav>
 
@@ -136,63 +168,66 @@
   <main>
     <section class="about-hero">
       <div class="container">
-        <div class="hero-avatar" id="hero-avatar"></div>
-        <h1 id="about-hero-title">درباره ایلیا فراهانی</h1>
-        <p id="about-hero-subtitle">برنامه‌نویس Python و C# | متخصص لینوکس و Kali Linux</p>
+        <div class="hero-avatar" id="hero-avatar"><img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async"></div>
+        <h1 id="about-hero-title">درباره من</h1>
+        <p id="about-hero-subtitle">توسعه‌دهنده بک‌اند و پژوهشگر امنیت | Python، C# و لینوکس</p>
       </div>
     </section>
 
     <section>
       <div class="container">
+        <h2 class="sr-only" data-i18n="introTitle">معرفی</h2>
         <div class="section-head">
-          <span class="section-tag" id="intro-tag"></span>
+          <span class="section-tag" id="intro-tag"><span class="dot"></span> بیوگرافی</span>
         </div>
-        <p id="intro-text" style="font-size:1.05rem;max-width:760px;line-height:2;"></p>
+        <p id="intro-text" style="font-size:1.05rem;max-width:760px;line-height:2;">من ایلیا فراهانی (Leo) هستم؛ توسعه‌دهنده بک‌اند با تمرکز بر امنیت، ساکن تهران. از همان روزهای اول، لینوکس برایم فراتر از یک سیستم‌عامل بود و با گذراندن ۳۵ مرحله چالش Natas به امنیت وب علاقه‌مند شدم. امروز با Python و C# سیستم می‌سازم، با Docker و GitHub Actions آن‌ها را کانتینری و خودکار می‌کنم و در پروژه‌هایی مثل pasargad از یادگیری ماشین استفاده می‌کنم. حوزه‌های تمرکزم: APIهای مقیاس‌پذیر، امنیت برنامه‌ها، طراحی سیستم و اتوماسیون CI/CD. فلسفه‌ام: «بخوان، سؤال کن، پیچیده را قابل‌فهم کن و سیستم را بهتر از آنچه یافتی رها کن» — چرخه‌ی من: فهمیدن، ساختن، تست کردن، اصلاح کردن.</p>
       </div>
     </section>
 
     <section id="stats-section" class="section-block-yellow">
       <div class="container">
-        <div class="stats-grid" id="stats-grid"></div>
+        <h2 class="sr-only" data-i18n="statsTitle">آمار در یک نگاه</h2>
+        <div class="stats-grid" id="stats-grid"><div class="stat-card"><div class="number" data-count="35" data-suffix="+">۰+٪</div><div class="label">چالش امنیتی حل شده</div></div><div class="stat-card"><div class="number" data-count="355" data-suffix="">۰٪</div><div class="label">مشارکت در یک سال</div></div><div class="stat-card"><div class="number" data-count="18" data-suffix="">۰٪</div><div class="label">پروژه عملی</div></div><div class="stat-card"><div class="number" data-count="5" data-suffix="">۰٪</div><div class="label">زبان برنامه‌نویسی</div></div></div>
       </div>
     </section>
 
     <section>
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="edu-tag"></span>
-          <h2 id="edu-title"></h2>
+          <span class="section-tag" id="edu-tag"><span class="dot"></span> تحصیلات و دوره‌ها</span>
+          <h2 id="edu-title">مسیر یادگیری</h2>
         </div>
-        <div class="timeline" id="timeline"></div>
+        <div class="timeline" id="timeline"><div class="timeline-item"><h3>تسلط بر لینوکس</h3><span class="sub">مدیریت سرور و ابزارهای حرفه‌ای</span><p>کار با توزیع‌های مختلف لینوکس، bash scripting، شبکه‌سازی و امنیت.</p></div><div class="timeline-item"><h3>تست نفوذ با Kali Linux</h3><span class="sub">ابزارهای حرفه‌ای امنیت</span><p>کار با Nmap، Metasploit، Wireshark، John the Ripper و Burp Suite.</p></div><div class="timeline-item"><h3>برنامه‌نویسی C# (MVC)</h3><span class="sub">توسعه وب با معماری مدرن</span><p>طراحی وب‌اپلیکیشن با C#، Entity Framework و RESTful API.</p></div><div class="timeline-item"><h3>دوره‌های تخصصی</h3><span class="sub">آکادمی شریف و PWK</span><p>دوره فناوری‌های پیشرفته، PWK و Network+.</p></div></div>
       </div>
     </section>
 
     <section>
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="about-skills-tag"></span>
-          <h2 id="about-skills-title"></h2>
+          <span class="section-tag" id="about-skills-tag"><span class="dot"></span> مهارت‌ها</span>
+          <h2 id="about-skills-title">خلاصه مهارت‌ها</h2>
         </div>
-        <div class="tags-row" id="about-skills-tags"></div>
+        <div class="tags-row" id="about-skills-tags"><span>Python — ابزارسازی و بک‌اند (۹۵٪)</span><span>C# (MVC) — توسعه وب (۹۰٪)</span><span>لینوکس — مدیریت و شبکه (۹۵٪)</span><span>Kali Linux — تست نفوذ (۹۰٪)</span><span>HTML &amp; CSS — طراحی رابط کاربری (۹۰٪)</span><span>JavaScript — برنامه‌نویسی فرانت‌اند (۶۵٪)</span><span>Node.js / Next.js — توسعه بک‌اند (۶۰٪)</span><span>SQL Server / SQLite — دیتابیس (۸۵٪)</span><span>WordPress — توسعه و مدیریت (۸۰٪)</span><span>امنیت وب — تحلیل آسیب‌پذیری (۸۵٪)</span><span>Docker — کانتینری‌سازی (۷۰٪)</span><span>یادگیری ماشین — مدل‌سازی (۷۰٪)</span><span>برنامه‌نویسی مالی — POS و حسابداری (۷۵٪)</span></div>
       </div>
     </section>
 
     <section>
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="lang-tag"></span>
-          <h2 id="lang-title"></h2>
+          <span class="section-tag" id="lang-tag"><span class="dot"></span> زبان‌ها</span>
+          <h2 id="lang-title">زبان‌های مسلط</h2>
         </div>
-        <div class="tags-row" id="lang-tags"></div>
+        <div class="tags-row" id="lang-tags"><span>فارسی — زبان مادری</span><span>انگلیسی — B2+</span></div>
       </div>
     </section>
 
     <section class="section-block-blue">
       <div class="container">
+        <h2 class="sr-only" data-i18n="githubTitle">فعالیت در گیت‌هاب</h2>
         <div class="section-head">
-          <span class="section-tag" id="github-tag"></span>
-          <p id="github-text"></p>
-          <a id="github-link" class="project-link" target="_blank" rel="noopener"></a>
+          <span class="section-tag" id="github-tag"><span class="dot"></span> گیت‌هاب</span>
+          <p id="github-text">۴۸۴ مشارکت در یک سال اخیر، با تمرکز بر بک‌اند، امنیت و پروژه‌های آموزشی.</p>
+          <a id="github-link" class="project-link" target="_blank" rel="noopener" href="https://github.com/here-is-leo">github.com/here-is-leo</a>
         </div>
       </div>
     </section>
@@ -201,12 +236,12 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3>ادامه بدید</h3>
-            <p>پروژه‌های من را ببینید، رزومه کامل را دانلود کنید یا مستقیم با من تماس بگیرید.</p>
+            <h3 data-i18n="ctaTitle">ادامه بدید</h3>
+            <p data-i18n="ctaDesc">پروژه‌های من را ببینید، رزومه کامل را دانلود کنید یا مستقیم با من تماس بگیرید.</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="projects.html" class="btn btn-primary">مشاهده پروژه‌ها</a>
-            <a href="resume.html" class="btn btn-secondary">مشاهده رزومه</a>
+            <a href="projects.html" data-i18n="cta1" class="btn btn-primary">مشاهده پروژه‌ها</a>
+            <a href="resume.html" data-i18n="cta2" class="btn btn-secondary">مشاهده رزومه</a>
           </div>
         </div>
       </div>
@@ -214,13 +249,13 @@
   </main>
 
   <footer>
-    <div class="container" id="footer-text"></div>
+    <div class="container" id="footer-text">© 2027 ایلیا فراهانی</div>
   </footer>
     </div>
   </div>
 
-  <script src="content.js"></script>
-  <script src="script.js"></script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -228,6 +263,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

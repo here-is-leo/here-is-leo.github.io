@@ -1,0 +1,335 @@
+/* ==========================================================================
+   PRINT — clean paper output for every page (tuned for the résumé page).
+   Linked with media="print", so it never affects the screen and is fetched
+   at the lowest priority.
+   ========================================================================== */
+
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+
+@media print {
+  /* ---- paper palette, independent of the chosen design / theme ---- */
+  html,
+  html[data-design="classic"],
+  html[data-design="bauhaus"],
+  html[data-theme="light"],
+  html[data-theme="dark"] {
+    --background-deep: #fff;
+    --background-base: #fff;
+    --background-elevated: #fff;
+    --surface: #fff;
+    --surface-hover: #fff;
+    --foreground: #111;
+    --foreground-muted: #444;
+    --accent: #3a43a8;
+    --accent-bright: #3a43a8;
+    --accent-subtle: #eef0fb;
+    --border-default: #d5d7e0;
+    --border-hover: #c9ccd8;
+    --border-accent: #3a43a8;
+    --shadow-card: none;
+    --shadow-card-hover: none;
+    --shadow-soft: none;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #smooth-wrapper,
+  #smooth-content {
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+  body {
+    overflow: visible !important;
+  }
+
+  /* ---- site chrome never reaches paper ---- */
+  .site-header,
+  .breadcrumbs,
+  .mobile-subnav,
+  .nav-toggle,
+  .design-fab,
+  .design-panel,
+  .design-toast,
+  .motion-curtain,
+  .motion-progress,
+  .custom-cursor,
+  .cursor-glow,
+  .cursor-trail,
+  .particle-field,
+  .background-grid,
+  .background-glow,
+  .site-preloader,
+  .scroll-indicator,
+  .confetti-container,
+  .resume-actions,
+  .resume-cta,
+  .about-preview,
+  .tags-row button,
+  .post-overlay,
+  .live-preview-card,
+  .hero-cta,
+  footer,
+  .sr-only {
+    display: none !important;
+  }
+
+  /* ---- typography ---- */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  dd,
+  dt,
+  .value,
+  .label,
+  .stat-card,
+  .skill-card,
+  .project-card,
+  .repo-card,
+  .contact-card,
+  .timeline-item,
+  .resume-about {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: #111 !important;
+  }
+  h1 {
+    font-size: 22pt !important;
+    margin: 0 0 4pt !important;
+  }
+  h2 {
+    font-size: 15pt !important;
+    margin: 0 0 8pt !important;
+  }
+  h3 {
+    font-size: 11.5pt !important;
+    margin: 0 0 3pt !important;
+  }
+  a {
+    color: #111 !important;
+    text-decoration: none !important;
+  }
+  .section-tag,
+  .eyebrow {
+    color: #3a43a8 !important;
+    background: transparent !important;
+    border: 0 !important;
+    letter-spacing: 0.02em !important;
+  }
+  .section-tag .dot,
+  .pulse-dot,
+  .dot {
+    background: #3a43a8 !important;
+    animation: none !important;
+  }
+  .section-tag::after {
+    display: none !important;
+  }
+
+  /* ---- layout: no glass, no radius, thin rules ---- */
+  .container {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  section {
+    padding: 0 0 10pt !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+  .section-block-yellow {
+    background: transparent !important;
+  }
+  .resume-block,
+  .stat-card,
+  .skill-card,
+  .project-card,
+  .repo-card,
+  .contact-card,
+  .timeline-item,
+  .blog-post-card {
+    border: 1px solid #d5d7e0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  /* cards never split; the (tall) blocks around them may */
+  .stat-card,
+  .skill-card,
+  .project-card,
+  .repo-card,
+  .contact-card,
+  .timeline-item,
+  .blog-post-card,
+  .resume-block-head,
+  .tags-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .resume-block {
+    padding: 9pt 11pt !important;
+    margin: 0 0 8pt !important;
+  }
+  .resume-block-head {
+    margin: 0 0 8pt !important;
+    padding: 0 0 6pt !important;
+    border-bottom: 1px solid #d5d7e0 !important;
+  }
+  .skills-grid,
+  .projects-grid,
+  .repos-grid,
+  .contact-grid,
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+  .skills-grid > *,
+  .projects-grid > *,
+  .repos-grid > *,
+  .contact-grid > *,
+  .stats-grid > * {
+    grid-column: auto !important;
+    padding: 7pt 9pt !important;
+    margin: 0 !important;
+  }
+  .project-card p,
+  .repo-desc {
+    margin: 2pt 0 0 !important;
+    font-size: 9.5pt !important;
+  }
+  .contact-grid .contact-card,
+  .stats-grid .stat-card {
+    break-inside: avoid;
+  }
+
+  /* ---- résumé header ---- */
+  .about-hero {
+    padding: 0 0 12pt !important;
+    margin: 0 0 10pt !important;
+    border-bottom: 2px solid #111 !important;
+    background: transparent !important;
+    text-align: start !important;
+  }
+  .about-hero .container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 18pt !important;
+  }
+  .about-hero .hero-avatar {
+    width: 72pt !important;
+    height: 72pt !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+    animation: none !important;
+    transform: none !important;
+    flex: 0 0 auto;
+  }
+  .about-hero .hero-avatar img {
+    width: 72pt !important;
+    height: 72pt !important;
+    border-radius: 50% !important;
+  }
+  .about-hero h1,
+  .about-hero p {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    -webkit-text-fill-color: #111 !important;
+    color: #111 !important;
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .about-hero p {
+    font-size: 11pt !important;
+    color: #333 !important;
+    margin-top: 4pt !important;
+  }
+
+  /* ---- skill bars: solid ink so they survive "no background graphics" ---- */
+  .skill-level {
+    background: #e4e6ee !important;
+    border: 0 !important;
+    height: 5pt !important;
+    overflow: hidden !important;
+  }
+  .skill-level .bar {
+    background: #3a43a8 !important;
+    width: var(--level-width, 100%) !important;
+    transform: scaleX(1) !important;
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .resume-skill-percent {
+    color: #111 !important;
+  }
+
+  /* ---- timeline (about page) ---- */
+  .timeline-item::before {
+    background: #3a43a8 !important;
+    transform: scaleY(1) !important;
+  }
+
+  /* ---- motion: everything at rest ---- */
+  .reveal,
+  .motion-word,
+  .motion-word-mask,
+  .split-word,
+  .typewriter,
+  .typewriter .cursor {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    visibility: visible !important;
+    clip-path: none !important;
+  }
+  .typewriter .cursor {
+    display: none !important;
+  }
+  .hero-avatar,
+  .site-header,
+  .progress-bar,
+  .motion-progress {
+    transform: none !important;
+  }
+
+  /* show the real destination of external links in articles */
+  .post-content a[href^="http"]::after,
+  .post-excerpt a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #555 !important;
+  }
+
+  /* keep headings with their content */
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+}

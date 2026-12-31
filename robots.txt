@@ -1,9 +1,8 @@
 User-agent: *
 Allow: /
 
-# نقشه سایت
-Sitemap: https://www.here-is-leo.ir/sitemap.xml
-
-# جلوگیری از ایندکس شدن صفحات تکراری
-Disallow: /?lang=
+# صفحه مدیریت و فایل‌های داده ایندکس نشوند
+Disallow: /admin.html
 Disallow: /*.json$
+
+Sitemap: https://here-is-leo.ir/sitemap.xml

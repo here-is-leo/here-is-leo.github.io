@@ -180,14 +180,18 @@ here-is-leo.github.io/
 ├── style.css
 ├── style-classic.css
 ├── motion.css
+├── print.css
 │
-├── header.html
-├── header-nav.html
+├── Ilia-Farahani-Resume.pdf
+├── Ilia-Farahani-Resume-EN.pdf
 │
 ├── assets/
-│   └── vendor/gsap/
+│   ├── vendor/gsap/
+│   └── fonts/            (self-hosted Vazirmatn + Outfit, OFL)
+├── tools/                (prerender.mjs, make-resume-pdf.mjs — need Playwright)
 ├── Negar/
 │
+├── CNAME
 ├── llms.txt
 ├── robots.txt
 ├── sitemap.xml
@@ -207,6 +211,10 @@ here-is-leo.github.io/
 | `motion.js` | GSAP motion layer: preloader, curtain transitions, hero intro, scroll reveals, cursor |
 | `motion.css` | Styles that belong to the motion layer (curtain, progress bar, split words, confetti) |
 | `assets/vendor/gsap/` | GSAP 3 core + plugins, served locally |
+| `assets/fonts/` | Self-hosted variable fonts (no Google Fonts request) |
+| `print.css` | Paper layout for every page; tuned for the résumé |
+| `tools/prerender.mjs` | Writes the default Persian content into the static HTML (SEO / no-JS) — run after editing `content.js` or `blog-data.js` |
+| `tools/make-resume-pdf.mjs` | Regenerates the two downloadable résumé PDFs from `resume.html` |
 | `projects.html` | Dynamic project presentation |
 | `repos.html` | Repository presentation |
 | `blog-data.js` | Blog post data |

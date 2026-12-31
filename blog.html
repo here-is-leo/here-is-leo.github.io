@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
@@ -39,37 +54,48 @@
   <meta name="author" content="Ilia Farahani" />
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, here-is-leo, وبلاگ برنامه‌نویسی, آموزش امنیت وب" />
-  <link rel="canonical" href="https://www.here-is-leo.ir/blog.html" />
+  <link rel="canonical" href="https://here-is-leo.ir/blog.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="وبلاگ ایلیا فراهانی" />
   <meta property="og:description" content="مقالات، آموزش‌ها و نوشته‌های ایلیا فراهانی درباره برنامه‌نویسی، امنیت وب و لینوکس." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/blog.html" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:url" content="https://here-is-leo.ir/blog.html" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <!-- ====== BREADCRUMB STRUCTURED DATA ====== -->
   <script type="application/ld+json">
@@ -77,11 +103,38 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://www.here-is-leo.ir/" },
-      { "@type": "ListItem", "position": 2, "name": "وبلاگ", "item": "https://www.here-is-leo.ir/blog.html" }
+      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://here-is-leo.ir/" },
+      { "@type": "ListItem", "position": 2, "name": "وبلاگ", "item": "https://here-is-leo.ir/blog.html" }
     ]
   }
   </script>
+  <noscript>
+    </noscript>
+  <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+
+  <style>
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; justify-content: center; }
+    .filter-btn {
+      padding: 9px 20px; border: 2px solid var(--border); background: transparent;
+      color: var(--fg-muted); font-family: var(--font-display); font-size: .78rem;
+      font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+      cursor: pointer; transition: all .2s var(--motion);
+    }
+    .filter-btn:hover { color: var(--fg); transform: translate(-2px,-2px); box-shadow: 3px 3px 0 0 var(--shadow-color); }
+    .filter-btn.active { background: var(--bh-red); color: var(--bh-white); border-color: var(--bh-black); box-shadow: 3px 3px 0 0 var(--bh-black); }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+    .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 40px; }
+    .page-btn {
+      padding: 10px 18px; border: 2px solid var(--border); background: transparent;
+      color: var(--fg); font-family: var(--font-display); font-weight: 800;
+      cursor: pointer; transition: all .2s var(--motion);
+    }
+    .page-btn:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 0 var(--bh-red); }
+    .page-btn.active { background: var(--bh-red); color: var(--bh-white); border-color: var(--bh-black); box-shadow: 3px 3px 0 0 var(--bh-black); }
+  </style>
 </head>
 <body data-page="blog">
   <header class="site-header">
@@ -107,8 +160,8 @@
 
   <nav class="breadcrumbs container" aria-label="مسیر صفحه">
     <ol>
-      <li><a href="index.html">خانه</a></li>
-      <li aria-current="page">وبلاگ</li>
+      <li><a href="index.html" data-breadcrumb-home>خانه</a></li>
+      <li aria-current="page" data-breadcrumb-current>وبلاگ</li>
     </ol>
   </nav>
 
@@ -124,6 +177,7 @@
 
     <section>
       <div class="container">
+        <h2 class="sr-only" data-i18n="listTitle">فهرست مقاله‌ها</h2>
         <div class="filter-row" id="filter-row">
           <button class="filter-btn active" data-filter="all" data-fa="همه" data-en="All">همه</button>
           <button class="filter-btn" data-filter="امنیت وب" data-fa="🔒 امنیت وب" data-en="🔒 Security">🔒 امنیت وب</button>
@@ -132,7 +186,7 @@
           <button class="filter-btn" data-filter="AI" data-fa="🤖 هوش مصنوعی" data-en="🤖 AI">🤖 هوش مصنوعی</button>
         </div>
 
-        <div class="blog-grid" id="blog-grid"></div>
+        <div class="blog-grid" id="blog-grid"><article class="blog-post-card" data-post="1"> <div class="post-image" aria-hidden="true">🛡️</div> <div class="post-meta"><span>شهریور ۱۴۰۵</span><span>۵ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=1" data-post="1">آشنایی با چالش‌های امنیتی OverTheWire</a></h3> <div class="post-tags"><span>امنیت وب</span><span>Natas</span><span>CTF</span></div> <p class="post-excerpt">در این مقاله به بررسی سری چالش‌های OverTheWire، به خصوص Natas، و اهمیت آن در یادگیری امنیت وب می‌پردازیم.</p> <a href="?post=1" class="post-link" data-post="1">ادامه مطلب →</a> </article> <article class="blog-post-card" data-post="2"> <div class="post-image" aria-hidden="true">🐧</div> <div class="post-meta"><span>مرداد ۱۴۰۵</span><span>۸ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=2" data-post="2">لینوکس برای برنامه‌نویسان: از صفر تا صد</a></h3> <div class="post-tags"><span>لینوکس</span><span>برنامه‌نویسی</span><span>سرور</span></div> <p class="post-excerpt">هر آنچه یک برنامه‌نویس باید درباره لینوکس بداند — از خط فرمان تا bash scripting و مدیریت سرور.</p> <a href="?post=2" class="post-link" data-post="2">ادامه مطلب →</a> </article> <article class="blog-post-card" data-post="3"> <div class="post-image" aria-hidden="true">🛡️</div> <div class="post-meta"><span>مرداد ۱۴۰۵</span><span>۱۰ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=3" data-post="3">آشنایی با ابزارهای تست نفوذ در Kali Linux</a></h3> <div class="post-tags"><span>Kali Linux</span><span>تست نفوذ</span><span>امنیت</span></div> <p class="post-excerpt">معرفی ابزارهای کلیدی Kali Linux برای تست نفوذ — Nmap، Metasploit، Wireshark و Burp Suite.</p> <a href="?post=3" class="post-link" data-post="3">ادامه مطلب →</a> </article> <article class="blog-post-card" data-post="4"> <div class="post-image" aria-hidden="true">🤖</div> <div class="post-meta"><span>تیر ۱۴۰۵</span><span>۶ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=4" data-post="4">مقدمه‌ای بر مهندسی پرامپت برای توسعه‌دهندگان</a></h3> <div class="post-tags"><span>مهندسی پرامپت</span><span>AI</span><span>LLM</span></div> <p class="post-excerpt">چگونه با طراحی پرامپت‌های دقیق، از مدل‌های زبانی بزرگ برای بهبود کدنویسی و توسعه استفاده کنیم.</p> <a href="?post=4" class="post-link" data-post="4">ادامه مطلب →</a> </article> <article class="blog-post-card" data-post="5"> <div class="post-image" aria-hidden="true">🛡️</div> <div class="post-meta"><span>خرداد ۱۴۰۵</span><span>۱۲ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=5" data-post="5">بررسی آسیب‌پذیری‌های رایج وب (OWASP Top 10)</a></h3> <div class="post-tags"><span>OWASP</span><span>امنیت وب</span><span>آسیب‌پذیری</span></div> <p class="post-excerpt">نگاهی به ۱۰ آسیب‌پذیری برتر وب و راهکارهای مقابله با هر کدام با مثال‌های عملی.</p> <a href="?post=5" class="post-link" data-post="5">ادامه مطلب →</a> </article> <article class="blog-post-card" data-post="6"> <div class="post-image" aria-hidden="true">💻</div> <div class="post-meta"><span>خرداد ۱۴۰۵</span><span>۷ دقیقه</span></div> <h3 class="post-title"><a class="post-open" href="?post=6" data-post="6">چرا C# (MVC) برای توسعه وب انتخاب خوبی است؟</a></h3> <div class="post-tags"><span>C#</span><span>MVC</span><span>توسعه وب</span></div> <p class="post-excerpt">مزایای استفاده از معماری MVC در C# برای توسعه وب‌اپلیکیشن‌های مقیاس‌پذیر و امن.</p> <a href="?post=6" class="post-link" data-post="6">ادامه مطلب →</a> </article></div>
         <div id="pagination" class="pagination"></div>
       </div>
     </section>
@@ -141,24 +195,24 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3>علاقه‌مند به پروژه‌های عملی هستید؟</h3>
-            <p>پروژه‌های امنیتی، لینوکس و برنامه‌نویسی من را در صفحه پروژه‌ها ببینید.</p>
+            <h3 data-i18n="ctaTitle">علاقه‌مند به پروژه‌های عملی هستید؟</h3>
+            <p data-i18n="ctaDesc">پروژه‌های امنیتی، لینوکس و برنامه‌نویسی من را در صفحه پروژه‌ها ببینید.</p>
           </div>
-          <a href="projects.html" class="btn btn-primary">مشاهده پروژه‌ها</a>
+          <a href="projects.html" data-i18n="cta1" class="btn btn-primary">مشاهده پروژه‌ها</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container" id="footer-text"></div>
+    <div class="container" id="footer-text">© 2027 ایلیا فراهانی</div>
   </footer>
     </div>
   </div>
 
-  <script src="blog-data.js"></script>
-  <script src="content.js"></script>
-  <script src="script.js"></script>
+  <script src="blog-data.js?v=20270101b"></script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
   <script>
     let currentFilter = 'all', currentPage = 1;
     const postsPerPage = 6;
@@ -168,38 +222,41 @@
       const icons = { 'امنیت وب':'🛡️', 'لینوکس':'🐧', 'برنامه‌نویسی':'💻', 'AI':'🤖' };
       return icons[category] || '📝';
     }
+    function isFa() { return getLang() === 'fa'; }
 
     function renderBlog() {
-      const blogLang = getLang();
+      const fa = isFa();
       const bt = document.getElementById('blog-title'), bs = document.getElementById('blog-subtitle');
-      if (bt) bt.textContent = blogLang === 'fa' ? 'وبلاگ' : 'Blog';
-      if (bs) bs.textContent = blogLang === 'fa' ? 'نوشته‌ها، آموزش‌ها و تجربه‌های من در دنیای برنامه‌نویسی، امنیت و لینوکس.' : 'Notes, tutorials and field experience across programming, security and Linux.';
-      document.querySelectorAll('.filter-btn').forEach(btn => { if (btn.dataset.en) btn.textContent = blogLang === 'fa' ? btn.dataset.fa : btn.dataset.en; });
+      if (bt) bt.textContent = fa ? 'وبلاگ' : 'Blog';
+      if (bs) bs.textContent = fa ? 'نوشته‌ها، آموزش‌ها و تجربه‌های من در دنیای برنامه‌نویسی، امنیت و لینوکس.' : 'Notes, tutorials and field experience across programming, security and Linux.';
+      document.querySelectorAll('.filter-btn').forEach(btn => { if (btn.dataset.en) btn.textContent = fa ? btn.dataset.fa : btn.dataset.en; });
       const grid = document.getElementById('blog-grid');
       if (!grid) return;
-      let filtered = blogPosts.filter(p => { const x = localizedPost(p); return currentFilter === 'all' ? true : x.category === currentFilter || x.tags.includes(currentFilter); });
+      const filtered = blogPosts.filter(p => { const x = localizedPost(p); return currentFilter === 'all' || x.category === currentFilter || x.tags.includes(currentFilter); });
       const totalPages = Math.ceil(filtered.length / postsPerPage);
       const pagePosts = filtered.slice((currentPage-1)*postsPerPage, currentPage*postsPerPage);
+      const readMore = fa ? 'ادامه مطلب →' : 'Read more →';
 
       if (!pagePosts.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;"><p style="font-size:1.1rem;color:var(--fg-muted);">${getLang()==='fa'?'هیچ مقاله‌ای در این دسته‌بندی پیدا نشد.':'No posts found in this category.'}</p></div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;"><p style="font-size:1.1rem;color:var(--fg-muted);">${fa ? 'هیچ مقاله‌ای در این دسته‌بندی پیدا نشد.' : 'No posts found in this category.'}</p></div>`;
       } else {
+        /* real links (keyboard + screen-reader friendly); the whole card is clickable too, via delegation below */
         grid.innerHTML = pagePosts.map((post, i) => { const x = localizedPost(post); return `
-          <div class="blog-post-card reveal reveal-delay-${i % 4}" onclick="openPost(${post.id})">
-            <div class="post-image">${getCategoryIcon(x.category)}</div>
+          <article class="blog-post-card reveal reveal-delay-${i % 4}" data-post="${post.id}">
+            <div class="post-image" aria-hidden="true">${getCategoryIcon(x.category)}</div>
             <div class="post-meta"><span>${x.date}</span><span>${x.readTime}</span></div>
-            <h3 class="post-title">${x.title}</h3>
+            <h3 class="post-title"><a class="post-open" href="?post=${post.id}" data-post="${post.id}">${x.title}</a></h3>
             <div class="post-tags">${x.tags.map(t => `<span>${t}</span>`).join('')}</div>
             <p class="post-excerpt">${x.excerpt}</p>
-            <a href="#" class="post-link" onclick="event.stopPropagation(); openPost(${post.id}); return false;">${getLang()==='fa'?'ادامه مطلب →':'Read more →'}</a>
-          </div>
+            <a href="?post=${post.id}" class="post-link" data-post="${post.id}">${readMore}</a>
+          </article>
         `; }).join('');
       }
 
       const pagination = document.getElementById('pagination');
       if (totalPages > 1) {
         pagination.innerHTML = Array.from({length: totalPages}, (_, i) =>
-          `<button class="page-btn${i+1===currentPage?' active':''}" data-page="${i+1}">${i+1}</button>`
+          `<button class="page-btn${i+1===currentPage?' active':''}" data-page="${i+1}" aria-label="${fa ? 'صفحه' : 'Page'} ${i+1}">${i+1}</button>`
         ).join('');
         pagination.querySelectorAll('.page-btn').forEach(btn => btn.addEventListener('click', function() {
           currentPage = parseInt(this.dataset.page);
@@ -208,27 +265,43 @@
           else window.scrollTo({ top: document.querySelector('.blog-grid').offsetTop - 100, behavior: 'smooth' });
         }));
       } else pagination.innerHTML = '';
-
-      setTimeout(() => { document.querySelectorAll('.blog-post-card').forEach((c, i) => setTimeout(() => c.classList.add('visible'), 60 + i * 60)); }, 100);
       // let the GSAP layer animate the freshly rendered cards
       document.dispatchEvent(new CustomEvent('blog:rendered'));
     }
 
     function initFilters() {
       document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', function() {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
         this.classList.add('active');
+        this.setAttribute('aria-pressed', 'true');
         currentFilter = this.dataset.filter; currentPage = 1; renderBlog();
       }));
+      const active = document.querySelector('.filter-btn.active');
+      if (active) active.setAttribute('aria-pressed', 'true');
+    }
+
+    /* one delegated handler instead of inline onclick attributes */
+    function initCards() {
+      const grid = document.getElementById('blog-grid');
+      if (!grid || grid.dataset.bound) return;
+      grid.dataset.bound = '1';
+      grid.addEventListener('click', function (e) {
+        const link = e.target.closest('a[data-post]');
+        const card = e.target.closest('.blog-post-card[data-post]');
+        if (!link && !card) return;
+        if (link) e.preventDefault();
+        openPost(parseInt((link || card).dataset.post));
+      });
     }
 
     function openPost(id) {
       const post = blogPosts.find(p => p.id === id), x = localizedPost(post);
-      if (!post || !x) return;
-      const overlay = document.createElement('div'); overlay.className = 'post-overlay'; overlay.id = 'post-overlay';
+      if (!post || !x || document.getElementById('post-overlay')) return;
+      const fa = isFa();
+      const overlay = document.createElement('div'); overlay.className = 'post-overlay'; overlay.id = 'post-overlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', x.title);
       overlay.innerHTML = `
         <div class="post-overlay-content">
-          <button class="close-btn" onclick="closePostOverlay()">✕</button>
+          <button class="close-btn" type="button" aria-label="${fa ? 'بستن' : 'Close'}">✕</button>
           <div style="clear:both;"></div>
           <div class="post-tags" style="margin-bottom:14px;">${x.tags.map(t => `<span>${t}</span>`).join('')}</div>
           <h1>${x.title}</h1>
@@ -238,10 +311,13 @@
       `;
       document.body.appendChild(overlay);
       document.body.style.overflow = 'hidden';
+      overlay.querySelector('.close-btn').addEventListener('click', closePostOverlay);
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) closePostOverlay(); });
       if (window.SiteMotion) SiteMotion.openOverlay(overlay);
       const url = new URL(window.location.href);
       url.searchParams.set('post', id);
       window.history.pushState({}, '', url);
+      overlay.querySelector('.close-btn').focus();
     }
 
     function closePostOverlay() {
@@ -251,36 +327,17 @@
       if (window.SiteMotion) SiteMotion.closeOverlay(overlay, done);
       else done();
     }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePostOverlay(); });
 
     document.addEventListener('DOMContentLoaded', function() {
-      renderBlog(); initFilters();
+      initFilters(); initCards();
       const params = new URLSearchParams(window.location.search);
       const postId = params.get('post');
       if (postId) { const post = blogPosts.find(p => p.id === parseInt(postId)); if (post) setTimeout(() => openPost(post.id), 300); }
     });
-    document.addEventListener('site:rendered', function(e) { if (e.detail && e.detail.page === 'blog') renderBlog(); });
+    /* script.js renders once on load and again on every language change */
+    document.addEventListener('site:rendered', function(e) { if (e.detail && e.detail.page === 'blog') { renderBlog(); initCards(); } });
   </script>
-
-  <style>
-    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; justify-content: center; }
-    .filter-btn {
-      padding: 9px 20px; border: 2px solid var(--border); background: transparent;
-      color: var(--fg-muted); font-family: var(--font-display); font-size: .78rem;
-      font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-      cursor: pointer; transition: all .2s var(--motion);
-    }
-    .filter-btn:hover { color: var(--fg); transform: translate(-2px,-2px); box-shadow: 3px 3px 0 0 var(--shadow-color); }
-    .filter-btn.active { background: var(--bh-red); color: var(--bh-white); border-color: var(--bh-black); box-shadow: 3px 3px 0 0 var(--bh-black); }
-    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
-    .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 40px; }
-    .page-btn {
-      padding: 10px 18px; border: 2px solid var(--border); background: transparent;
-      color: var(--fg); font-family: var(--font-display); font-weight: 800;
-      cursor: pointer; transition: all .2s var(--motion);
-    }
-    .page-btn:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 0 var(--bh-red); }
-    .page-btn.active { background: var(--bh-red); color: var(--bh-white); border-color: var(--bh-black); box-shadow: 3px 3px 0 0 var(--bh-black); }
-  </style>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -288,6 +345,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
@@ -39,37 +54,48 @@
   <meta name="author" content="Ilia Farahani" />
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, here-is-leo, رزومه, برنامه‌نویس Python" />
-  <link rel="canonical" href="https://www.here-is-leo.ir/resume.html" />
+  <link rel="canonical" href="https://here-is-leo.ir/resume.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="رزومه ایلیا فراهانی" />
   <meta property="og:description" content="رزومه آنلاین ایلیا فراهانی — برنامه‌نویس Python و C#، متخصص لینوکس، امنیت وب و IoT." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/resume.html" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:url" content="https://here-is-leo.ir/resume.html" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <!-- ====== BREADCRUMB STRUCTURED DATA ====== -->
   <script type="application/ld+json">
@@ -77,11 +103,17 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://www.here-is-leo.ir/" },
-      { "@type": "ListItem", "position": 2, "name": "رزومه", "item": "https://www.here-is-leo.ir/resume.html" }
+      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://here-is-leo.ir/" },
+      { "@type": "ListItem", "position": 2, "name": "رزومه", "item": "https://here-is-leo.ir/resume.html" }
     ]
   }
   </script>
+  <noscript>
+    <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+  </noscript>
 </head>
 <body data-page="resume">
   <header class="site-header">
@@ -107,8 +139,8 @@
 
   <nav class="breadcrumbs container" aria-label="مسیر صفحه">
     <ol>
-      <li><a href="index.html">خانه</a></li>
-      <li aria-current="page">رزومه</li>
+      <li><a href="index.html" data-breadcrumb-home>خانه</a></li>
+      <li aria-current="page" data-breadcrumb-current>رزومه</li>
     </ol>
   </nav>
 
@@ -117,30 +149,42 @@
   <main>
     <section class="about-hero">
       <div class="container">
-        <div class="hero-avatar" id="hero-avatar"></div>
-        <h1 id="resume-title">رزومه ایلیا فراهانی</h1>
-        <p id="resume-subtitle">برنامه‌نویس Python و C# | متخصص لینوکس، امنیت وب و IoT</p>
+        <div class="hero-avatar" id="hero-avatar"><img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async"></div>
+        <h1 id="resume-title">رزومه</h1>
+        <p id="resume-subtitle">توسعه‌دهنده بک‌اند و پژوهشگر امنیت | Python، C#، لینوکس و هوش مصنوعی</p>
       </div>
     </section>
 
     <section class="section-block-yellow" style="padding: 44px 0;">
       <div class="container">
+        <h2 class="sr-only" data-i18n="resumeActionsTitle">دریافت رزومه</h2>
         <div style="text-align:center;">
-          <button class="download-btn" onclick="window.print()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span id="resume-download"></span>
-          </button>
+          <div class="resume-actions">
+            <a class="btn btn-primary" id="resume-pdf" href="Ilia-Farahani-Resume.pdf" download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="resume-download">دانلود رزومه (PDF)</span>
+            </a>
+            <button class="btn btn-secondary" id="resume-print" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9V3h12v6"/>
+                <rect x="3" y="9" width="18" height="9" rx="2"/>
+                <path d="M6 14h12v7H6z"/>
+              </svg>
+              <span id="resume-print-label">چاپ</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <section>
       <div class="container">
-        <div id="resume-content"></div>
+        <h2 class="sr-only" data-i18n="listTitle">بخش‌های رزومه</h2>
+        <div id="resume-content"><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> اطلاعات تماس</span></div><div class="contact-grid"><a href="mailto:ilyafarahanii@gmail.com" class="contact-card"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span><div><div class="label">ایمیل</div><div class="value">ilyafarahanii@gmail.com</div></div></a><a href="tel:" class="contact-card"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg></span><div><div class="label">تلفن</div><div class="value">۰۹۰۳۰۸۳۹۷۹۰</div></div></a><div class="contact-card"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2"></circle></svg></span><div><div class="label">موقعیت</div><div class="value">تهران، ایران</div></div></div><a href="https://github.com/here-is-leo" target="_blank" rel="noopener" class="contact-card"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 1 16 0v4c0 1-1 2-2 2s-2-1-2-2v-2m-4 4v-5m-4 3v-3m-4 3v-3"></path></svg></span><div><div class="label">GitHub</div><div class="value">github.com/here-is-leo</div></div></a></div></div><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> درباره من</span></div><p class="resume-about">توسعه‌دهنده بک‌اند با تمرکز بر امنیت. با گذراندن کامل ۳۵ مرحله چالش Natas (OverTheWire) و ساخت بیش از ۲۰ پروژه عملی روی گیت‌هاب — از اسکنر آسیب‌پذیری و سیستم فروش/انبار تا موتور یادگیری ماشین — دانش خود را به‌صورت خودآموز و پروژه‌محور تقویت کرده‌ام. فلسفه‌ام: بخوان، سؤال کن، پیچیده را قابل‌فهم کن و سیستم را بهتر از آنچه یافتی رها کن.</p></div><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> مهارت‌های فنی</span></div><div class="skills-grid"><div class="skill-card"><div class="resume-skill-head"><h3>Python</h3><span class="resume-skill-percent">۹۵٪</span></div><div class="skill-level"><div class="bar" style="width: 95%;" data-level="95"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>C# (MVC)</h3><span class="resume-skill-percent">۹۰٪</span></div><div class="skill-level"><div class="bar" style="width: 90%;" data-level="90"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>لینوکس</h3><span class="resume-skill-percent">۹۵٪</span></div><div class="skill-level"><div class="bar" style="width: 95%;" data-level="95"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>Kali Linux</h3><span class="resume-skill-percent">۹۰٪</span></div><div class="skill-level"><div class="bar" style="width: 90%;" data-level="90"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>HTML &amp; CSS</h3><span class="resume-skill-percent">۹۰٪</span></div><div class="skill-level"><div class="bar" style="width: 90%;" data-level="90"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>JavaScript</h3><span class="resume-skill-percent">۶۵٪</span></div><div class="skill-level"><div class="bar" style="width: 65%;" data-level="65"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>Node.js / Next.js</h3><span class="resume-skill-percent">۶۰٪</span></div><div class="skill-level"><div class="bar" style="width: 60%;" data-level="60"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>SQL Server / SQLite</h3><span class="resume-skill-percent">۸۵٪</span></div><div class="skill-level"><div class="bar" style="width: 85%;" data-level="85"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>WordPress</h3><span class="resume-skill-percent">۸۰٪</span></div><div class="skill-level"><div class="bar" style="width: 80%;" data-level="80"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>امنیت وب</h3><span class="resume-skill-percent">۸۵٪</span></div><div class="skill-level"><div class="bar" style="width: 85%;" data-level="85"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>Arduino (C/C++)</h3><span class="resume-skill-percent">۸۰٪</span></div><div class="skill-level"><div class="bar" style="width: 80%;" data-level="80"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>FastAPI</h3><span class="resume-skill-percent">۷۵٪</span></div><div class="skill-level"><div class="bar" style="width: 75%;" data-level="75"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>Docker</h3><span class="resume-skill-percent">۷۰٪</span></div><div class="skill-level"><div class="bar" style="width: 70%;" data-level="70"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>یادگیری ماشین</h3><span class="resume-skill-percent">۷۰٪</span></div><div class="skill-level"><div class="bar" style="width: 70%;" data-level="70"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>برنامه‌نویسی مالی و حسابداری</h3><span class="resume-skill-percent">۷۵٪</span></div><div class="skill-level"><div class="bar" style="width: 75%;" data-level="75"></div></div></div><div class="skill-card"><div class="resume-skill-head"><h3>Django &amp; Flask</h3><span class="resume-skill-percent">۶۵٪</span></div><div class="skill-level"><div class="bar" style="width: 65%;" data-level="65"></div></div></div></div></div><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> پروژه‌های شاخص</span></div><div class="projects-grid"><div class="project-card"><div class="project-head"><h3>نگار</h3></div><p>تخته سفید حرفه‌ای تحت وب با موتور رسم سفارشی و خروجی PNG/PDF</p></div><div class="project-card"><div class="project-head"><h3>sqlserver-book</h3></div><p>کتاب ۵۱ صفحه‌ای آموزش SQL Server</p></div><div class="project-card"><div class="project-head"><h3>Paris</h3></div><p>اسکنر آسیب‌پذیری وب با Python + FastAPI + WebSocket</p></div><div class="project-card"><div class="project-head"><h3>Moscow</h3></div><p>پروژه تحقیقاتی امنیت پلاگین‌های وردپرس (PHP)</p></div><div class="project-card"><div class="project-head"><h3>Alexandria</h3></div><p>مانیتور فعالیت آزمایشگاهی برای آموزش امنیت سایبری</p></div><div class="project-card"><div class="project-head"><h3>N3XUS V7.1</h3></div><p>سیستم کنترل مبتنی بر آردوینو با رابط وب</p></div><div class="project-card"><div class="project-head"><h3>Marshall</h3></div><p>سیستم کنترل ماژولار آردوینو</p></div><div class="project-card"><div class="project-head"><h3>overthewire-natas</h3></div><p>راهنمای ۳۵ مرحله چالش Natas</p></div><div class="project-card"><div class="project-head"><h3>V-Tunnel</h3></div><p>Telegram Mini App با Python</p></div><div class="project-card"><div class="project-head"><h3>kali-linux-complete-guide</h3></div><p>راهنمای ۴۰+ صفحه‌ای Kali Linux</p></div><div class="project-card"><div class="project-head"><h3>pasargad</h3></div><p>موتور سیگنال یادگیری ماشین برای بازار ارز (آموزشی)</p></div><div class="project-card"><div class="project-head"><h3>pos-system</h3></div><p>سیستم فروش و انبار با ۴ اپلیکیشن و پشتیبانی RTL</p></div></div></div><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> تحصیلات و دوره‌ها</span></div><div class="timeline"><div class="timeline-item"><h3>دانش‌آموز</h3><span class="sub">تهران</span></div><div class="timeline-item"><h3>دوره فناوری‌های پیشرفته</h3><span class="sub">آکادمی دانشگاه شریف و تکنو شریف</span></div><div class="timeline-item"><h3>دوره PWK</h3><span class="sub">Kali Linux — تست نفوذ</span></div><div class="timeline-item"><h3>دوره امنیت شبکه</h3><span class="sub">Network+</span></div></div></div><div class="resume-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> زبان‌ها</span></div><div class="tags-row"><span>فارسی — زبان مادری</span><span>انگلیسی — B2+</span></div></div><div class="resume-github-block"><div class="resume-block-head"><span class="section-tag"><span class="dot"></span> فعالیت گیت‌هاب</span></div><div class="stats-grid"><div class="stat-card"><div class="label">کامیت</div><div class="resume-stat-value">۴۸۴ در یک سال اخیر</div></div><div class="stat-card"><div class="label">مخازن</div><div class="resume-stat-value">۲۴ مخزن</div></div><div class="stat-card"><div class="label">آخرین فعالیت</div><div class="resume-stat-value">دی ۱۴۰۵</div></div><div class="stat-card"><div class="label">حوزه</div><div class="resume-stat-value">بک‌اند، امنیت، IoT، AI</div></div></div></div></div>
       </div>
     </section>
 
@@ -148,13 +192,13 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3>بیشتر بدانید</h3>
-            <p>پروژه‌های من، مخازن گیت‌هاب و بیوگرافی کامل را ببینید.</p>
+            <h3 data-i18n="ctaTitle">بیشتر بدانید</h3>
+            <p data-i18n="ctaDesc">پروژه‌های من، مخازن گیت‌هاب و بیوگرافی کامل را ببینید.</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="projects.html" class="btn btn-primary">پروژه‌ها</a>
-            <a href="repos.html" class="btn btn-secondary">ریپوها</a>
-            <a href="about.html" class="btn btn-secondary">درباره من</a>
+            <a href="projects.html" data-i18n="cta1" class="btn btn-primary">پروژه‌ها</a>
+            <a href="repos.html" data-i18n="cta2" class="btn btn-secondary">ریپوها</a>
+            <a href="about.html" data-i18n="cta3" class="btn btn-secondary">درباره من</a>
           </div>
         </div>
       </div>
@@ -167,8 +211,8 @@
     </div>
   </div>
 
-  <script src="content.js"></script>
-  <script src="script.js"></script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -176,6 +220,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

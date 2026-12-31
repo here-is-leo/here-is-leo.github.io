@@ -11,6 +11,7 @@ function setLang(e) {
   } catch (e) {}
 }
 function getTheme() {
+  if (document.documentElement.getAttribute("data-design") === "bauhaus") return "light";
   try {
     return localStorage.getItem("site-theme") || "dark";
   } catch (e) {
@@ -18,6 +19,7 @@ function getTheme() {
   }
 }
 function setTheme(e) {
+  if (document.documentElement.getAttribute("data-design") === "bauhaus") return;
   try {
     localStorage.setItem("site-theme", e);
   } catch (e) {}
@@ -27,9 +29,11 @@ function isMobile() {
   return window.innerWidth < 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 }
 function isLowPerformance() {
-  const e = navigator.platform.toLowerCase().includes("win"),
-    t = window.navigator.hardwareConcurrency <= 4;
-  return e || t;
+  // Low-end devices only: very few cores or very little memory. (Platform name is not a signal —
+  // the previous "is Windows" rule switched the cinematic effects off for most visitors.)
+  const e = (window.navigator.hardwareConcurrency || 8) <= 2,
+    t = window.navigator.deviceMemory && window.navigator.deviceMemory <= 2;
+  return e || !!t;
 }
 function el(e, t, n) {
   const a = document.createElement(e);
@@ -67,6 +71,9 @@ function iconSVG(e) {
       github: "<path d='M4 13a8 8 0 1 1 16 0v4c0 1-1 2-2 2s-2-1-2-2v-2m-4 4v-5m-4 3v-3m-4 3v-3'/>",
       coffee: "<path d='M4 9h13a3 3 0 0 1 0 6h-1M4 9v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M4 9V6h13v3'/>",
       target: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/>",
+      docker: "<path d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z'/><path d='m3.3 7 8.7 5 8.7-5M12 22V12'/>",
+      ai: "<circle cx='12' cy='12' r='3'/><path d='M12 9V4M12 15v5M9 12H4M15 12h5M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18'/>",
+      finance: "<path d='M3 3v18h18'/><path d='M7 15v3M12 10v8M17 6v12'/>",
     }[String(e || "")] || "<circle cx='12' cy='12' r='8'/><path d='M12 8v8M8 12h8'/>") +
     "</svg>"
   );
@@ -94,14 +101,32 @@ function getIconFallback(e) {
       github: "Gh",
       coffee: "☕",
       target: "🎯",
+      docker: "Dk",
+      ai: "AI",
+      finance: "$",
     }[e] || "•"
   );
 }
 function applyMeta(e, t) {
   ((document.documentElement.lang = e.lang), (document.documentElement.dir = e.dir), (document.body.dir = e.dir));
   const n = e[t],
-    a = "about" === t ? e.meta.titleAbout : n && n.title ? n.title + " | " + e.hero.name : e.meta.titleHome,
-    o = "about" === t ? e.meta.descAbout : n && n.subtitle ? n.subtitle : e.meta.descHome;
+    // the blog has no entry in SITE, so it gets dedicated meta; other pages use their section title
+    a =
+      "about" === t
+        ? e.meta.titleAbout
+        : "blog" === t
+          ? e.meta.titleBlog
+          : n && n.title
+            ? n.title + " | " + e.hero.name
+            : e.meta.titleHome,
+    o =
+      "about" === t
+        ? e.meta.descAbout
+        : "blog" === t
+          ? e.meta.descBlog
+          : n && n.subtitle
+            ? n.subtitle
+            : e.meta.descHome;
   document.title = a;
   const i = document.querySelector('meta[name="description"]');
   i && i.setAttribute("content", o);
@@ -133,7 +158,23 @@ function renderNav(e, t) {
       e.setAttribute("aria-label", t ? "فعال‌سازی تم تاریک" : "فعال‌سازی تم روشن");
       var n = e.querySelector(".theme-icon");
       n && (n.textContent = t ? "☾" : "☼");
-    }));
+    }),
+    // breadcrumbs + static page strings, translated from the `ui` section of content.js
+    (function () {
+      var page = document.body.dataset.page || "home",
+        ui = (e.ui && e.ui[page]) || {};
+      document.querySelectorAll("[data-breadcrumb-home]").forEach(function (n) {
+        n.textContent = e.nav.home;
+      });
+      document.querySelectorAll("[data-breadcrumb-current]").forEach(function (n) {
+        e.nav[page] && (n.textContent = e.nav[page]);
+      });
+      document.querySelectorAll("[data-i18n]").forEach(function (n) {
+        var key = n.dataset.i18n,
+          v = ui[key] || (e.ui && e.ui.common && e.ui.common[key]);
+        "string" == typeof v && (n.textContent = v);
+      });
+    })());
 }
 var twInterval = null;
 function startTypewriter(e, t) {
@@ -159,6 +200,9 @@ function startTypewriter(e, t) {
     })();
   }
 }
+function faDigits(e) {
+  return "fa" === document.documentElement.lang ? String(e).replace(/\d/g, function (e) { return "۰۱۲۳۴۵۶۷۸۹"[e]; }) : String(e);
+}
 function animateCounters() {
   document.querySelectorAll("[data-count]").forEach(function (e) {
     var t = parseInt(e.dataset.count, 10) || 0,
@@ -167,7 +211,7 @@ function animateCounters() {
     requestAnimationFrame(function o(i) {
       var r = Math.min((i - a) / 1500, 1),
         l = 1 - Math.pow(1 - r, 3);
-      ((e.textContent = Math.floor(l * t) + n), r < 1 && requestAnimationFrame(o));
+      ((e.textContent = faDigits(Math.floor(l * t)) + n), r < 1 && requestAnimationFrame(o));
     });
   });
 }
@@ -280,73 +324,32 @@ function initCinematicMotion() {
     document.querySelectorAll(".particle-field,.cursor-glow,.custom-cursor,.cursor-trail").forEach(function (e) {
       e.remove();
     });
-    var e = document.createElement("div");
-    e.className = "particle-field";
-    for (var t = 0; t < 28; t++) {
-      var n = document.createElement("span");
-      ((n.className = "particle"),
-        (n.style.left = 100 * Math.random() + "%"),
-        (n.style.top = 60 + 45 * Math.random() + "%"),
-        n.style.setProperty("--duration", 9 + 13 * Math.random() + "s"),
-        n.style.setProperty("--delay", 14 * -Math.random() + "s"),
-        n.style.setProperty("--drift", 180 * Math.random() - 90 + "px"),
-        e.appendChild(n));
-    }
-    (document.body.appendChild(e), document.body.classList.add("has-custom-cursor"));
     var a = document.createElement("div");
     ((a.className = "custom-cursor"),
       (a.innerHTML = '<span class="custom-cursor-ring"></span><span class="custom-cursor-dot"></span>'),
-      document.body.appendChild(a));
+      document.body.appendChild(a),
+      document.body.classList.add("has-custom-cursor"));
     var o = a.querySelector(".custom-cursor-ring"),
       i = a.querySelector(".custom-cursor-dot"),
-      r = document.createElement("div");
-    ((r.className = "cursor-glow"), document.body.appendChild(r));
-    var l = [],
-      s = document.createElement("div");
-    s.className = "cursor-trail";
-    for (var c = 0; c < 6; c++) {
-      var d = document.createElement("span");
-      ((d.className = "cursor-trail-dot"),
-        d.style.setProperty("--i", c),
-        s.appendChild(d),
-        l.push({ el: d, x: window.innerWidth / 2, y: window.innerHeight / 2 }));
-    }
-    document.body.appendChild(s);
-    var u = window.innerWidth / 2,
+      u = window.innerWidth / 2,
       m = window.innerHeight / 2,
       p = u,
       v = m,
-      h = u,
-      f = m,
       g = !1;
     (document.addEventListener("pointermove", function (e) {
       ((u = e.clientX),
         (m = e.clientY),
-        document.documentElement.style.setProperty("--cursor-x", u + "px"),
-        document.documentElement.style.setProperty("--cursor-y", m + "px"),
-        g || ((g = !0), a.classList.add("is-visible"), r.classList.add("is-visible"), s.classList.add("is-visible")),
+        g || ((g = !0), a.classList.add("is-visible")),
         (i.style.transform = "translate3d(" + u + "px," + m + "px,0) translate(-50%,-50%)"));
     }),
       document.addEventListener("pointerleave", function () {
-        ((g = !1), a.classList.remove("is-visible"), r.classList.remove("is-visible"), s.classList.remove("is-visible"));
+        ((g = !1), a.classList.remove("is-visible"));
       }),
       (function e() {
         ((p += 0.1 * (u - p)),
           (v += 0.1 * (m - v)),
-          (h += 0.045 * (u - h)),
-          (f += 0.045 * (m - f)),
           (o.style.transform = "translate3d(" + p + "px," + v + "px,0) translate(-50%,-50%)"),
-          (r.style.left = h + "px"),
-          (r.style.top = f + "px"));
-        for (var t = u, n = m, a = 0; a < l.length; a++) {
-          var i = l[a];
-          ((i.x += 0.3 * (t - i.x)),
-            (i.y += 0.3 * (n - i.y)),
-            (i.el.style.transform = "translate3d(" + i.x + "px," + i.y + "px,0) translate(-50%,-50%)"),
-            (t = i.x),
-            (n = i.y));
-        }
-        requestAnimationFrame(e);
+          requestAnimationFrame(e));
       })());
     var b = [
       "a",
@@ -368,10 +371,10 @@ function initCinematicMotion() {
     ].join(",");
     document.querySelectorAll(b).forEach(function (e) {
       (e.addEventListener("pointerenter", function () {
-        (r.classList.add("is-hover"), a.classList.add("is-hover"));
+        a.classList.add("is-hover");
       }),
         e.addEventListener("pointerleave", function () {
-          (r.classList.remove("is-hover"), a.classList.remove("is-hover"));
+          a.classList.remove("is-hover");
         }));
     });
     (document.querySelectorAll("p, h1, h2, h3, li, .form-field input, .form-field textarea").forEach(function (e) {
@@ -439,10 +442,7 @@ function initCinematicMotion() {
   }
 }
 function initAmbientOptimization() {
-  isLowPerformance() &&
-    document.querySelectorAll(".orb").forEach(function (e) {
-      ((e.style.animationDuration = "30s"), (e.style.filter = "blur(80px)"));
-    });
+  /* orbs are painted as gradients now — nothing left to soften */
 }
 function renderIcon(e, t) {
   return isMobile()
@@ -450,14 +450,13 @@ function renderIcon(e, t) {
     : `<span class="${t || "icon"}">${iconSVG(e)}</span>`;
 }
 function buildProjectLinks(e, t) {
-  if (!e.url && !e.href && !e.live) return null;
   var n = el("div", "project-links");
   if (e.url || e.href) {
-    var a = el("a", "project-link", "GitHub ↗");
+    var a = el("a", "project-link", t ? "مشاهده در گیت‌هاب ↗" : "View on GitHub ↗");
     ((a.href = e.url || e.href), (a.target = "_blank"), (a.rel = "noopener"), n.appendChild(a));
   }
   if (e.live) {
-    var o = el("a", "project-link project-link-live live-preview-trigger", t ? "مشاهده آنلاین ↗" : "Live Demo ↗");
+    var o = el("a", "project-link project-link-live live-preview-trigger", t ? "🌐 مشاهده سایت ↗" : "🌐 Live Demo ↗");
     ((o.href = e.live), (o.target = "_blank"), (o.rel = "noopener"), n.appendChild(o));
   }
   return n;
@@ -495,7 +494,7 @@ function renderHome(e) {
         var t = document.getElementById("hero-avatar");
         if (t) {
           t.innerHTML =
-            '<img src="logo.png" alt="Ilia Farahani profile logo" decoding="async"><span>' + e.hero.name.trim().charAt(0) + "</span>";
+            '<img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async"><span>' + e.hero.name.trim().charAt(0) + "</span>";
           var n = t.querySelector("span");
           n && (n.style.display = "none");
         }
@@ -654,7 +653,7 @@ function renderAbout(e) {
         a = document.getElementById("hero-avatar");
       if ((t && (t.textContent = e.about.heroTitle), n && (n.textContent = e.about.heroSubtitle), a)) {
         a.innerHTML =
-          '<img src="logo.png" alt="Ilia Farahani profile logo" decoding="async"><span>' + e.hero.name.trim().charAt(0) + "</span>";
+          '<img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async"><span>' + e.hero.name.trim().charAt(0) + "</span>";
         var o = a.querySelector("span");
         o && (o.style.display = "none");
       }
@@ -670,7 +669,7 @@ function renderAbout(e) {
       t && !t.innerHTML.trim() && e.stats && e.stats.forEach(function (n, a) {
         var o = el("div", "stat-card reveal reveal-delay-" + a, "");
         ((o.innerHTML =
-          '<div class="number" data-count="' + n.number + '" data-suffix="' + n.suffix + '">0' + n.suffix + '</div><div class="label">' + n.label + "</div>"),
+          '<div class="number" data-count="' + n.number + '" data-suffix="' + n.suffix + '">' + faDigits(0) + n.suffix + '</div><div class="label">' + n.label + "</div>"),
           t.appendChild(o));
       });
     }),
@@ -725,15 +724,22 @@ function renderProjects(e) {
   if (e) {
     var t = "fa" === e.lang;
     (safe("projects-page", function () {
-      var n = document.getElementById("projects-grid-page");
+      // hero copy (projects.html) so the page no longer needs its own inline renderer
+      var hero = { "projects-hero-title": e.projects.title, "projects-hero-subtitle": e.projects.subtitle };
+      Object.keys(hero).forEach(function (id) {
+        var elById = document.getElementById(id);
+        elById && hero[id] && (elById.textContent = hero[id]);
+      });
+      var n = document.getElementById("projects-grid-page") || document.getElementById("projects-grid");
       n &&
         ((n.innerHTML = ""),
         (e.projects.items || []).forEach(function (e) {
           var a = el("div", "project-card reveal"),
             o = el("div", "project-head"),
-            i = el("a", "project-title-link", (e.icon ? e.icon + " " : "") + e.title);
-          ((i.href = e.url || e.href || "#"),
-            "#" !== i.href && ((i.target = "_blank"), (i.rel = "noopener")),
+            link = e.url || e.href,
+            // the title is only a link when there is somewhere to go
+            i = el(link ? "a" : "span", "project-title-link", (e.icon ? e.icon + " " : "") + e.title);
+          (link && ((i.href = link), (i.target = "_blank"), (i.rel = "noopener")),
             o.appendChild(i),
             e.date && o.appendChild(el("span", "project-date", e.date)));
           var r = el("p", null, e.desc);
@@ -842,9 +848,15 @@ function renderResume(e) {
       };
     (o("resume-title", t.title),
       o("resume-subtitle", t.subtitle),
-      o("resume-download", a ? "دانلود رزومه (PDF)" : "Download Resume (PDF)"));
+      o("resume-download", a ? "دانلود رزومه (PDF)" : "Download résumé (PDF)"),
+      o("resume-print-label", a ? "چاپ" : "Print"));
+    /* a real PDF per language (generated from this page, see tools/make-resume-pdf.mjs) */
+    var pdf = document.getElementById("resume-pdf");
+    pdf && pdf.setAttribute("href", a ? "Ilia-Farahani-Resume.pdf" : "Ilia-Farahani-Resume-EN.pdf");
+    var printBtn = document.getElementById("resume-print");
+    printBtn && !printBtn.dataset.bound && ((printBtn.dataset.bound = "1"), printBtn.addEventListener("click", function () { window.print(); }));
     var i = document.getElementById("hero-avatar");
-    i && "" === i.innerHTML.trim() && (i.innerHTML = '<img src="logo.png" alt="Ilia Farahani" decoding="async">');
+    i && "" === i.innerHTML.trim() && (i.innerHTML = '<img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async">');
     var r = t.personal,
       l = [
         { icon: "email", label: a ? "ایمیل" : "Email", value: r.email, href: "mailto:" + r.email },
@@ -1203,8 +1215,7 @@ function initMobileNav() {
       }),
       document.addEventListener("keydown", function (e) {
         "Escape" === e.key && o();
-      }),
-      t.setAttribute("aria-hidden", "true"));
+      }));
   }
 }
 function fixMobileViewport() {
@@ -1218,14 +1229,19 @@ function fixMobileViewport() {
 }
 let resizeTimer;
 (!(function () {
-  var e = document.createElement("div");
-  ((e.className = "site-preloader"),
-    (e.innerHTML = '<div class="preloader-mark"><img src="logo.png" alt="" /><span class="preloader-ring"></span></div>'),
-    document.documentElement.appendChild(e),
-    document.body.classList.add("preload-lock"));
+  // The preloader is created by the <head> bootstrap (before first paint); reuse it if present.
+  var e = document.querySelector(".site-preloader");
+  if (!e) {
+    e = document.createElement("div");
+    ((e.className = "site-preloader"),
+      (e.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" /><span class="preloader-ring"></span></div>'),
+      document.documentElement.appendChild(e));
+  }
+  document.body.classList.add("preload-lock");
+  window.__siteReady = !1;
   var t = !1;
   var n = new Promise(function (e) {
-      setTimeout(e, 500);
+      setTimeout(e, 250);
     }),
     a = new Promise(function (e) {
       (document.addEventListener("site:rendered", e, { once: !0 }),
@@ -1233,6 +1249,7 @@ let resizeTimer;
         setTimeout(e, 2200));
     });
   Promise.all([n, a]).then(function () {
+    window.__siteReady = !0;
     if (t) return;
     // GSAP layer animates the preloader exit itself (curtain + hero intro) when it is active.
     if ((t = !0) && window.SiteMotion && SiteMotion.active && SiteMotion.revealPreloader(e)) return;

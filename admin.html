@@ -6,9 +6,7 @@
   <title>داشبورد مدیریت | ایلیا فراهانی</title>
   <link rel="icon" href="logo.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
 
   <style>
     body { padding: 60px 0 40px; }
@@ -260,20 +258,24 @@
     }
   </style>
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEETS (both linked, one enabled before first paint) ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="stylesheet-classic">
+  <link rel="stylesheet" href="style.css" id="stylesheet-bauhaus" disabled>
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
     if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    var bauhaus = design === 'bauhaus';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    document.getElementById('stylesheet-classic').disabled = bauhaus;
+    document.getElementById('stylesheet-bauhaus').disabled = !bauhaus;
   })();
   </script>
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
   <script src="design-switcher.js" defer></script>
+  <meta name="robots" content="noindex, nofollow" />
 </head>
 <body data-page="admin">
   <div id="loginPage" class="container">

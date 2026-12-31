@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <!-- ====== FAVICON ====== -->
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -41,39 +56,49 @@
   <meta name="author" content="Ilia Farahani" />
   <meta name="robots" content="index, follow" />
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, here-is-leo, گیت‌هاب, پروژه‌های امنیتی, برنامه‌نویسی, لینوکس" />
-  <link rel="canonical" href="https://www.here-is-leo.ir/repos.html" />
+  <link rel="canonical" href="https://here-is-leo.ir/repos.html" />
 
   <!-- ====== OPEN GRAPH ====== -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ریپوها | ایلیا فراهانی" />
   <meta property="og:description" content="مخازن گیت‌هاب ایلیا فراهانی — پروژه‌های امنیتی، برنامه‌نویسی و لینوکس." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/repos.html" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:url" content="https://here-is-leo.ir/repos.html" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <!-- ====== FONTS ====== -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <!-- ====== BREADCRUMB STRUCTURED DATA ====== -->
   <script type="application/ld+json">
@@ -81,11 +106,17 @@
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://www.here-is-leo.ir/" },
-      { "@type": "ListItem", "position": 2, "name": "ریپوها", "item": "https://www.here-is-leo.ir/repos.html" }
+      { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://here-is-leo.ir/" },
+      { "@type": "ListItem", "position": 2, "name": "ریپوها", "item": "https://here-is-leo.ir/repos.html" }
     ]
   }
   </script>
+  <noscript>
+    <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+  </noscript>
 </head>
 <body data-page="repos">
   <div class="bg-ambient">
@@ -117,8 +148,8 @@
 
   <nav class="breadcrumbs container" aria-label="مسیر صفحه">
     <ol>
-      <li><a href="index.html">خانه</a></li>
-      <li aria-current="page">ریپوها</li>
+      <li><a href="index.html" data-breadcrumb-home>خانه</a></li>
+      <li aria-current="page" data-breadcrumb-current>ریپوها</li>
     </ol>
   </nav>
 
@@ -134,7 +165,8 @@
 
     <section>
       <div class="container">
-        <div class="repos-grid" id="repos-grid"></div>
+        <h2 class="sr-only" data-i18n="listTitle">فهرست مخازن</h2>
+        <div class="repos-grid" id="repos-grid"><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/pasargad" target="_blank" rel="noopener">pasargad</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">موتور هوش بازار برای تولید سیگنال‌های یادگیری ماشین در بازار ارز (FX) — آموزشی، بدون معامله واقعی.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/KillShot" target="_blank" rel="noopener">KillShot</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">آزمایشگاه شبیه‌سازی مهاجم در سندباکس برای آموزش امنیت سایبری — متناظر با MITRE ATT&amp;CK.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Hess-Shimi" target="_blank" rel="noopener">Hess-Shimi</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">وب‌سایت رسمی دوزبانه شرکت تولیدی حس شیمی — توسعه کامل با HTML/CSS خالص.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/ui-ux-pro-max-skill" target="_blank" rel="noopener">ui-ux-pro-max-skill</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">اسکیل هوش مصنوعی برای هوش طراحی حرفه‌ای UI/UX در پلتفرم‌های مختلف — طراحی رابط کاربری با کمک AI.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Markdown</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/pos-system" target="_blank" rel="noopener">pos-system</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">سیستم جامع فروش و مدیریت انبار با ۴ اپلیکیشن مستقل — بک‌اند، ادمین، فروش و انبار؛ Node.js، Prisma و Next.js با پشتیبانی کامل RTL.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>TypeScript</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Alborz" target="_blank" rel="noopener">Alborz</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">جعبه‌ابزار حریم‌خصوصی‌محور متادیتا — استخراج، تحلیل، امتیازدهی و حذف EXIF/GPS/IPTC/XMP با رابط وب دوزبانه و CLI.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/preview" target="_blank" rel="noopener">preview</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">مخزن پیش‌نمایش پروژه‌های در حال توسعه.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/HACKED-PAGE" target="_blank" rel="noopener">HACKED-PAGE</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">صفحه دیفیس نمایشی برای اهداف آموزشی و پژوهشی (HTML).</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/here-is-leo" target="_blank" rel="noopener">here-is-leo</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">مخزن پروفایل GitHub — README شخصی، پشته فناوری و اهداف توسعه‌دهنده.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Markdown</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/here-is-leo.github.io" target="_blank" rel="noopener">here-is-leo.github.io</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">کد کامل همین وب‌سایت شخصی — HTML، CSS، جاوااسکریپت و لایه حرکت GSAP.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/negar" target="_blank" rel="noopener">negar</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">برنامه طراحی و یادداشت‌برداری روی بوم (Canvas) — قلم، اشکال، متن راست‌به‌چپ، هایلایتر شفاف، ورود تصویر/PDF و کنترل لایه‌ها، بدون وابستگی خارجی.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>JavaScript</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.ir/Negar" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Moscow" target="_blank" rel="noopener">Moscow</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">افزونه تحقیقاتی امنیتی وردپرس — چند نقطه ورود، خودتخریبی زمان‌بندی‌شده و صفحه دیفیس؛ صرفاً آموزشی.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>PHP</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Alexandria" target="_blank" rel="noopener">Alexandria</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">نمایشگر فعالیت آزمایشگاهی دوزبانه برای آموزش امنیت سایبری مجاز — ثبت و خروج خودکار ۹ نوع لاگ.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/overthewire-natas" target="_blank" rel="noopener">overthewire-natas</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">راهنمای دوزبانه سطوح ۰۰ تا ۳۴ چالش Natas — تحلیل آسیب‌پذیری، استراتژی دفاعی و مثال‌های کد.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.github.io/overthewire-natas/fa-natas" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/expense-tracker" target="_blank" rel="noopener">expense-tracker</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">ردیاب هزینه شخصی — API در ASP.NET Core 8 و فرانت‌اند React با احراز هویت JWT.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>C#</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/N3XUS" target="_blank" rel="noopener">N3XUS</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">سیستم کنترل مبتنی بر آردوینو (V7.1) با رابط وب، پایش سریال و یکپارچه‌سازی سخت‌افزار.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>C++</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.github.io/N3XUS/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/sqlserver-book" target="_blank" rel="noopener">sqlserver-book</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">کتاب کامل SQL Server — ۵۱ صفحه آموزش پایگاه داده به فارسی و انگلیسی، تک‌فایل و بدون وابستگی.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.github.io/sqlserver-book/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Marshall" target="_blank" rel="noopener">Marshall</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">سیستم کنترل ماژولار آردوینو/ESP32 — پیکربندی قابل‌تنظیم و تست امنیت RF در باند ۲.۴ گیگاهرتز.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>C++</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.github.io/Marshall/Marshall.html" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/ilia-cms" target="_blank" rel="noopener">ilia-cms</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">سیستم مدیریت محتوا برای سایت شخصی ایلیا فراهانی.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>JavaScript</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Paris" target="_blank" rel="noopener">Paris</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">اسکنر خودکار آسیب‌پذیری وب با بیش از ۱۲ تست پیشرفته و داشبورد بلادرنگ — پیکربندی صفر.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/inventory-bot" target="_blank" rel="noopener">inventory-bot</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">ربات مدیریت موجودی و انبار — پیگیری و مدیریت کالاها با گزارش‌گیری خودکار.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/Bale-Bot" target="_blank" rel="noopener">Bale-Bot</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">ربات پیام‌رسان هوشمند برای پلتفرم بله — در حال توسعه با قابلیت‌های جدید.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/kali-linux-complete-guide" target="_blank" rel="noopener">kali-linux-complete-guide</a></h3><div class="repo-stats"><span class="repo-stat">★ 1</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">راهنمای جامع ۴۰+ صفحه‌ای ابزارهای Kali Linux — Nmap، Metasploit، Wireshark و...</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span><a class="repo-live live-preview-trigger" href="https://here-is-leo.github.io/kali-linux-complete-guide/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></article><article class="repo-card"><header class="repo-card-head"><h3 class="repo-name"><a href="https://github.com/here-is-leo/V-Tunnel" target="_blank" rel="noopener">V-Tunnel</a></h3><div class="repo-stats"><span class="repo-stat">★ 0</span><span class="repo-stat">⑂ 0</span></div></header><p class="repo-desc">مینی‌اپ تلگرام برای مدیریت DNS، پروکسی و VPN — DNS عمومی، MTProto و کانفیگ‌های V2Ray.</p><div class="repo-card-foot"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div></article></div>
       </div>
     </section>
 
@@ -142,10 +174,10 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3>پروژه‌های شاخص</h3>
-            <p>توضیح کامل‌تر و دسته‌بندی‌شده پروژه‌های من را در صفحه پروژه‌ها ببینید.</p>
+            <h3 data-i18n="ctaTitle">پروژه‌های شاخص</h3>
+            <p data-i18n="ctaDesc">توضیح کامل‌تر و دسته‌بندی‌شده پروژه‌های من را در صفحه پروژه‌ها ببینید.</p>
           </div>
-          <a href="projects.html" class="btn btn-primary">مشاهده پروژه‌ها</a>
+          <a href="projects.html" data-i18n="cta1" class="btn btn-primary">مشاهده پروژه‌ها</a>
         </div>
       </div>
     </section>
@@ -157,9 +189,9 @@
     </div>
   </div>
 
-  <script src="content.js"></script>
-  <script src="script.js"></script>
-  <script src="live-addon.js"></script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
+  <script src="live-addon.js?v=20270101b"></script>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -167,6 +199,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

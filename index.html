@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>
-  /* GSAP layer: when arriving from an internal page transition the curtain must cover the viewport before first paint */
-  (function () {
-    try {
-      if (sessionStorage.getItem('motion-transition') === '1') {
-        var c = document.createElement('div');
-        c.className = 'motion-curtain is-cover';
-        c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
-        document.documentElement.appendChild(c);
-        document.documentElement.classList.add('motion-transition');
-        /* safety net: if motion.js never loads, uncover anyway */
-        setTimeout(function () {
-          if (c.classList.contains('is-cover')) {
-            c.remove();
-            document.documentElement.classList.remove('motion-transition');
-            document.body.classList.remove('preload-lock');
-          }
-        }, 4000);
-      }
-    } catch (e) {}
-  })();
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+
+<script>
+  /* Head bootstrap: the preloader (or the page-transition curtain) exists before the first paint,
+     so pre-rendered content never flashes. script.js takes over both elements. */
+  (function () {
+    var root = document.documentElement, transition = false, el;
+    /* apply the saved theme + language before the first paint: no flash, no layout shift */
+    try {
+      root.setAttribute('data-theme', localStorage.getItem('site-design') === 'bauhaus' || localStorage.getItem('site-theme') === 'light' ? 'light' : 'dark');
+      var lang = localStorage.getItem('site-lang') === 'en' ? 'en' : 'fa';
+      root.lang = lang;
+      root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    } catch (e) {}
+    try { transition = sessionStorage.getItem('motion-transition') === '1'; } catch (e) {}
+    if (transition) {
+      el = document.createElement('div');
+      el.className = 'motion-curtain is-cover';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span><i class="motion-curtain-label">here-is-leo</i>';
+      root.classList.add('motion-transition');
+    } else {
+      el = document.createElement('div');
+      el.className = 'site-preloader';
+      el.innerHTML = '<div class="preloader-mark"><img src="logo-256.webp" alt="" width="92" height="92" decoding="async"><span class="preloader-ring"></span></div>';
+    }
+    root.appendChild(el);
+    /* safety net: never leave the viewport covered if a script fails to load */
+    setTimeout(function () {
+      var covered = document.querySelector('.motion-curtain.is-cover, .site-preloader:not(.is-leaving)');
+      if (covered) {
+        covered.remove();
+        root.classList.remove('motion-transition');
+        if (document.body) document.body.classList.remove('preload-lock');
+      }
+    }, 6000);
+  })();
+</script>
 
   <!-- ====== FAVICON ====== -->
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -36,8 +51,8 @@
   <link rel="manifest" href="site.webmanifest" />
 
   <!-- ====== TITLE & DESCRIPTION ====== -->
-  <title>ایلیا فراهانی | برنامه‌نویس Python و C# | متخصص امنیت وب و لینوکس</title>
-  <meta name="description" content="صفحه رسمی ایلیا فراهانی (ایلیا عزیزآبادی | here-is-leo)، برنامه‌نویس پایتون و سی‌شارپ، متخصص لینوکس و تست نفوذ با Kali. مشاهده پروژه‌ها، مهارت‌ها و ارتباط با من." />
+  <title>ایلیا فراهانی | توسعه‌دهنده بک‌اند و پژوهشگر امنیت</title>
+  <meta name="description" content="صفحه رسمی ایلیا فراهانی (here-is-leo)؛ توسعه‌دهنده بک‌اند و پژوهشگر امنیت با Python، C#، لینوکس و Docker — پروژه‌ها، مهارت‌ها و راه‌های ارتباطی." />
   <meta name="author" content="Ilia Farahani" />
   <meta name="robots" content="index, follow" />
 
@@ -45,44 +60,54 @@
   <meta name="keywords" content="ایلیا فراهانی, ایلیا عزیزآبادی, ایلیا عزیزابادی, here-is-leo, برنامه‌نویس Python, متخصص امنیت وب, لینوکس, Kali Linux, تست نفوذ" />
 
   <!-- ====== CANONICAL ====== -->
-  <link rel="canonical" href="https://www.here-is-leo.ir/" />
+  <link rel="canonical" href="https://here-is-leo.ir/" />
 
   <!-- ====== OPEN GRAPH ====== -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ایلیا فراهانی | برنامه‌نویس Python و C# | متخصص امنیت وب و لینوکس" />
-  <meta property="og:description" content="صفحه رسمی ایلیا فراهانی (ایلیا عزیزآبادی)؛ برنامه‌نویس Python و C#، متخصص لینوکس و تست نفوذ با Kali." />
-  <meta property="og:url" content="https://www.here-is-leo.ir/" />
-  <meta property="og:image" content="https://www.here-is-leo.ir/logo.png" />
+  <meta property="og:description" content="صفحه رسمی ایلیا فراهانی (here-is-leo)؛ توسعه‌دهنده بک‌اند و پژوهشگر امنیت با Python، C#، لینوکس و Docker — پروژه‌ها، مهارت‌ها و راه‌های ارتباطی." />
+  <meta property="og:url" content="https://here-is-leo.ir/" />
+  <meta property="og:image" content="https://here-is-leo.ir/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ilia Farahani — Python & C# Developer, Linux and web security" />
+  <meta property="og:site_name" content="here-is-leo" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:locale:alternate" content="en_US" />
 
   <!-- ====== TWITTER ====== -->
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://here-is-leo.ir/og-image.jpg" />
   <meta name="twitter:title" content="ایلیا فراهانی | برنامه‌نویس و متخصص امنیت" />
-  <meta name="twitter:description" content="صفحه رسمی ایلیا فراهانی (ایلیا عزیزآبادی)؛ برنامه‌نویس Python و C#، متخصص لینوکس و تست نفوذ با Kali." />
+  <meta name="twitter:description" content="صفحه رسمی ایلیا فراهانی (here-is-leo)؛ توسعه‌دهنده بک‌اند و پژوهشگر امنیت با Python، C#، لینوکس و Docker — پروژه‌ها، مهارت‌ها و راه‌های ارتباطی." />
 
   <!-- ====== GOOGLE VERIFICATION ====== -->
   <meta name="google-site-verification" content="google32cfec778daf2edb" />
 
-  <!-- ====== FONTS ====== -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ====== FONTS (self-hosted, no Google Fonts request) ====== -->
 
-  <!-- ====== BLOCKING STYLESHEET RESOLVER (prevents FOUC) ====== -->
+  <!-- ====== DESIGN STYLESHEET — one render-blocking file: the design saved by the visitor.
+       The other design's stylesheet is attached by design-switcher.js on idle, so it never
+       blocks first paint but switching designs is still instant and flash-free. ====== -->
+  <link rel="stylesheet" href="style-classic.css" id="site-stylesheet">
   <script>
   (function () {
     var design = 'classic';
     try { design = localStorage.getItem('site-design') || 'classic'; } catch (e) {}
-    if (design !== 'bauhaus' && design !== 'classic') design = 'classic';
-    var file = design === 'bauhaus' ? 'style.css' : 'style-classic.css';
+    if (design !== 'bauhaus') design = 'classic';
     document.documentElement.setAttribute('data-design', design);
-    document.write('<link rel="stylesheet" href="' + file + '" id="site-stylesheet">');
+    var link = document.getElementById('site-stylesheet');
+    if (link && design === 'bauhaus') link.href = 'style.css';
   })();
   </script>
 
-  <link rel="stylesheet" href="motion.css?v=20261231" id="motion-stylesheet">
+  <link rel="stylesheet" href="motion.css?v=20270101b" id="motion-stylesheet">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20270101b">
+  <link rel="stylesheet" href="print.css?v=20270101b" media="print">
 
   <!-- ====== DESIGN SWITCHER (user clicks only) ====== -->
-  <script src="design-switcher.js" defer></script>
+  <script src="design-switcher.js?v=20270101b" defer></script>
 
   <!-- ====== STRUCTURED DATA ====== -->
   <script type="application/ld+json">
@@ -91,11 +116,11 @@
     "@type": "Person",
     "name": "Ilia Farahani",
     "alternateName": ["ایلیا فراهانی", "ایلیا عزیزآبادی", "ایلیا عزیزابادی", "here-is-leo"],
-    "url": "https://www.here-is-leo.ir/",
-    "image": "https://www.here-is-leo.ir/logo.png",
+    "url": "https://here-is-leo.ir/",
+    "image": "https://here-is-leo.ir/og-image.jpg",
     "sameAs": ["https://github.com/here-is-leo"],
     "email": "mailto:ilyafarahanii@gmail.com",
-    "jobTitle": "High School Student and Python & C# Developer",
+    "jobTitle": "Python & C# Developer",
     "knowsAbout": ["Python", "C#", "Linux", "Web Security", "Penetration Testing", "Kali Linux"],
     "address": { "@type": "PostalAddress", "addressLocality": "Tehran", "addressCountry": "IR" }
   }
@@ -107,7 +132,7 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "ایلیا فراهانی | here-is-leo",
-    "url": "https://www.here-is-leo.ir/",
+    "url": "https://here-is-leo.ir/",
     "inLanguage": ["fa", "en"],
     "author": { "@type": "Person", "name": "Ilia Farahani" }
   }
@@ -119,12 +144,12 @@
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "dateCreated": "2026-09-03",
-    "dateModified": "2026-09-03",
+    "dateModified": "2026-12-31",
     "mainEntity": {
       "@type": "Person",
       "name": "Ilia Farahani",
       "alternateName": ["ایلیا فراهانی", "ایلیا عزیزآبادی", "here-is-leo"],
-      "url": "https://www.here-is-leo.ir/",
+      "url": "https://here-is-leo.ir/",
       "sameAs": ["https://github.com/here-is-leo"]
     }
   }
@@ -138,6 +163,12 @@
       console.error('🔴 Global error caught:', e.message, 'at', e.filename + ':' + e.lineno);
     });
   </script>
+  <noscript>
+    <style>
+      .reveal, .split-word { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .nav-toggle, .design-fab { display: none !important; }
+    </style>
+  </noscript>
 </head>
 <body data-page="home">
   <div class="bg-ambient">
@@ -172,47 +203,48 @@
   <main>
     <section id="home" class="hero">
       <div class="container hero-inner">
-        <div class="hero-text" id="hero-content"></div>
-        <div class="hero-avatar" id="hero-avatar" data-speed="0.9"></div>
+        <div class="hero-text" id="hero-content"><span class="eyebrow"><span class="pulse-dot"></span> در دسترس برای یادگیری و همکاری</span><h1>سلام، من <span class="accent-name">ایلیا فراهانی</span> هستم</h1><div class="typewriter"><span>توسعه‌دهنده بک‌اند</span><span class="cursor"></span></div><p>دوست دارم بفهمم چیزها چطور کار می‌کنند — و وقتی فرض‌هایشان می‌شکند چه اتفاقی می‌افتد. با Python، C# و لینوکس سیستم‌هایی می‌سازم که هم کارآمدند، هم امن و هم مقیاس‌پذیر.</p><div class="hero-cta"><a class="btn btn-primary" href="projects.html">مشاهده پروژه‌ها</a><a class="btn btn-secondary" href="about.html">درباره من</a></div></div>
+        <div class="hero-avatar" id="hero-avatar" data-speed="0.9"><img src="logo-256.webp" srcset="logo-256.webp 1x, logo-512.webp 2x" alt="Ilia Farahani" width="240" height="240" decoding="async"></div>
       </div>
     </section>
 
     <section id="stats-section" class="section-block-yellow">
       <div class="container">
-        <div class="stats-grid" id="stats-grid"></div>
+        <h2 class="sr-only" data-i18n="statsTitle">آمار در یک نگاه</h2>
+        <div class="stats-grid" id="stats-grid"><div class="stat-card"><div class="number" data-count="35" data-suffix="+">۳۵+٪</div><div class="label">چالش امنیتی حل شده</div></div><div class="stat-card"><div class="number" data-count="484" data-suffix="">۴۸۴٪</div><div class="label">مشارکت در یک سال</div></div><div class="stat-card"><div class="number" data-count="20" data-suffix="">۲۰٪</div><div class="label">پروژه عملی</div></div><div class="stat-card"><div class="number" data-count="7" data-suffix="">۷٪</div><div class="label">زبان برنامه‌نویسی</div></div></div>
       </div>
     </section>
 
     <section id="skills">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="skills-tag"></span>
-          <h2 id="skills-title"></h2>
-          <p id="skills-subtitle"></p>
+          <span class="section-tag" id="skills-tag"><span class="dot"></span> مهارت‌ها</span>
+          <h2 id="skills-title">چیزهایی که باهاش کار می‌کنم</h2>
+          <p id="skills-subtitle">ترکیبی از برنامه‌نویسی، سیستم‌عامل و امنیت.</p>
         </div>
-        <div class="skills-grid" id="skills-grid"></div>
+        <div class="skills-grid" id="skills-grid"><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 0-3 2-3 3v2h4v1H7c-3 0-3 2-3 4s1 3 3 3h2v-2H7c-1 0-1-2 0-2h5c2 0 3-1 3-3V6c0-2-1-3-3-3Z"></path><path d="M15 21c3 0 3-2 3-3v-2h-4v-1h6c3 0 3-2 3-4s-1-3-3-3h-2v2h2c1 0 1 2 0 2h-5c-2 0-3 1-3 3v4c0 2 1 3 3 3Z"></path></svg></span> <h3>Python</h3> <p>تسلط کامل — اسکریپت‌نویسی، ابزارسازی، بک‌اند و پروژه‌های امنیتی.</p> <div class="skill-level"> <div class="bar" style="width: 95%;" data-level="95"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۹۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 7 21M17 3l-2 18M4 9h16M3 15h16"></path></svg></span> <h3>C# (MVC)</h3> <p>تسلط کامل — توسعه وب با معماری MVC، Entity Framework و RESTful API.</p> <div class="skill-level"> <div class="bar" style="width: 90%;" data-level="90"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۹۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span> <h3>لینوکس</h3> <p>تسلط کامل — مدیریت سرور، bash scripting، شبکه‌سازی و امنیت.</p> <div class="skill-level"> <div class="bar" style="width: 95%;" data-level="95"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۹۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"></path><path d="m8 12 2.5 2.5L16 9"></path></svg></span> <h3>Kali Linux</h3> <p>تسلط کامل — تست نفوذ با Nmap، Metasploit، Burp Suite و Wireshark.</p> <div class="skill-level"> <div class="bar" style="width: 90%;" data-level="90"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۹۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg></span> <h3>HTML &amp; CSS</h3> <p>تسلط کامل — طراحی رابط کاربری، ریسپانسیو و انیمیشن.</p> <div class="skill-level"> <div class="bar" style="width: 90%;" data-level="90"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۹۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Z"></path><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6M9 12h6"></path></svg></span> <h3>JavaScript</h3> <p>تسلط متوسط — DOM manipulation، رویدادها و کار با API.</p> <div class="skill-level"> <div class="bar" style="width: 65%;" data-level="65"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۶۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4 4M13 7a4 4 0 0 0-5 5l-5 5a2 2 0 1 0 3 3l5-5a4 4 0 0 0 5-5l-3 3-3-3 3-3Z"></path></svg></span> <h3>Node.js / Next.js</h3> <p>تسلط متوسط — توسعه بک‌اند با Node.js و اپلیکیشن‌های React با Next.js.</p> <div class="skill-level"> <div class="bar" style="width: 60%;" data-level="60"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۶۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1"></rect><rect x="3" y="14" width="18" height="6" rx="1"></rect><path d="M7 7h.01M7 17h.01"></path></svg></span> <h3>SQL Server / SQLite</h3> <p>تسلط کامل — طراحی دیتابیس، مدیریت داده و بهینه‌سازی کوئری.</p> <div class="skill-level"> <div class="bar" style="width: 85%;" data-level="85"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۸۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18"></path></svg></span> <h3>WordPress</h3> <p>تسلط کامل — توسعه، شخصی‌سازی و مدیریت وب‌سایت.</p> <div class="skill-level"> <div class="bar" style="width: 80%;" data-level="80"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۸۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"></path><path d="m8 12 2.5 2.5L16 9"></path></svg></span> <h3>امنیت وب</h3> <p>تسلط کامل — تحلیل آسیب‌پذیری، چالش‌های Natas و آشنایی با PWK.</p> <div class="skill-level"> <div class="bar" style="width: 85%;" data-level="85"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۸۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path></svg></span> <h3>Docker</h3> <p>کانتینری‌سازی اپلیکیشن‌ها — Dockerfile، Compose و خطوط CI.</p> <div class="skill-level"> <div class="bar" style="width: 70%;" data-level="70"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۷۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V4M12 15v5M9 12H4M15 12h5M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18"></path></svg></span> <h3>یادگیری ماشین</h3> <p>مدل‌سازی و تولید سیگنال با پایتون — پروژه pasargad در بازار ارز.</p> <div class="skill-level"> <div class="bar" style="width: 70%;" data-level="70"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۷۰٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15v3M12 10v8M17 6v12"></path></svg></span> <h3>برنامه‌نویسی مالی</h3> <p>سیستم‌های فروش و حسابداری — POS، انبار و ردیاب هزینه.</p> <div class="skill-level"> <div class="bar" style="width: 75%;" data-level="75"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۷۵٪</span> <span>حرفه‌ای</span> </div> </div><div class="skill-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 0-3 2-3 3v2h4v1H7c-3 0-3 2-3 4s1 3 3 3h2v-2H7c-1 0-1-2 0-2h5c2 0 3-1 3-3V6c0-2-1-3-3-3Z"></path><path d="M15 21c3 0 3-2 3-3v-2h-4v-1h6c3 0 3-2 3-4s-1-3-3-3h-2v2h2c1 0 1 2 0 2h-5c-2 0-3 1-3 3v4c0 2 1 3 3 3Z"></path></svg></span> <h3>Django &amp; Flask</h3> <p>توسعه بک‌اند وب با فریم‌ورک‌های پایتون.</p> <div class="skill-level"> <div class="bar" style="width: 65%;" data-level="65"></div> </div> <div class="level-label"> <span>مبتدی</span> <span>۶۵٪</span> <span>حرفه‌ای</span> </div> </div></div>
       </div>
     </section>
 
     <section id="focus" class="section-block-red">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="focus-tag"></span>
-          <h2 id="focus-title"></h2>
-          <p id="focus-subtitle"></p>
+          <span class="section-tag" id="focus-tag"><span class="dot"></span> الان مشغولم به</span>
+          <h2 id="focus-title">روی چه چیزی کار می‌کنم؟</h2>
+          <p id="focus-subtitle">هر روز یک قدم به جلو.</p>
         </div>
-        <div class="focus-grid" id="focus-grid"></div>
+        <div class="focus-grid" id="focus-grid"><div class="focus-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V4M12 15v5M9 12H4M15 12h5M9.5 9.5 6 6M14.5 9.5 18 6M9.5 14.5 6 18M14.5 14.5 18 18"></path></svg></span> <h3>pasargad</h3> <p>موتور هوش بازار و سیگنال‌های یادگیری ماشین برای بازار ارز (آموزشی).</p> </div><div class="focus-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"></path><path d="m8 12 2.5 2.5L16 9"></path></svg></span> <h3>امنیت کاربردی</h3> <p>تحلیل مسیرهای حمله برای ساختن دفاع بهتر — KillShot و Moscow.</p> </div><div class="focus-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path></svg></span> <h3>APIهای مقیاس‌پذیر</h3> <p>طراحی سیستم، کانتینر با Docker و اتوماسیون CI/CD.</p> </div><div class="focus-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span> <h3>همکاری</h3> <p>به دنبال فرصت‌های یادگیری و همکاری در تیم‌های بک‌اند و امنیت.</p> </div></div>
       </div>
     </section>
 
     <section id="projects">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="projects-tag"></span>
-          <h2 id="projects-title"></h2>
-          <p id="projects-subtitle"></p>
+          <span class="section-tag" id="projects-tag"><span class="dot"></span> پروژه‌ها</span>
+          <h2 id="projects-title">پروژه‌های شاخص</h2>
+          <p id="projects-subtitle">پروژه‌هایی که با یادگیری خودآموز و عشق به کدنویسی ساخته‌ام.</p>
         </div>
-        <div class="projects-grid" id="projects-grid"></div>
+        <div class="projects-grid" id="projects-grid"><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🎨 نگار</a><span class="project-date">۱۴۰۵</span></div><p>تخته سفید حرفه‌ای تحت وب — رسم دست‌آزاد با موتور سفارشی، آپلود PDF و تصویر، ابزار متن پیشرفته، ۹ ابزار ترسیم، خروجی PNG و PDF، ذخیره‌سازی خودکار و پشتیبانی از حالت تاریک. کاملاً بدون فریم‌ورک.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/negar" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.ir/Negar" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🔍 Paris</a><span class="project-date">۱۴۰۵</span></div><p>اسکنر خودکار و حرفه‌ای آسیب‌پذیری‌های وب با بیش از ۱۲ تست پیشرفته و داشبورد بلادرنگ — با پیکربندی صفر، طراحی‌شده برای پژوهشگران امنیتی و تست‌کنندگان نفوذ.</p><div class="tech-tags"><span>Python</span><span>FastAPI</span><span>WebSocket</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Paris" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🏛️ Alexandria</a><span class="project-date">۱۴۰۵</span></div><p>نمایشگر فعالیت آزمایشگاهی و دوزبانه برای آموزش امنیت سایبری مجاز — ثبت و خروج خودکار ۹ نوع لاگ: کیبورد، پنجره، مرورگر، کلیپ‌بورد، فرآیند، USB، سیستم و…</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Alexandria" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🛒 pos-system</a><span class="project-date">۱۴۰۵</span></div><p>سیستم جامع فروش و مدیریت انبار با ۴ اپلیکیشن مستقل — بک‌اند API، پنل ادمین، سیستم فروشنده و انباردار؛ با Node.js، Express، Prisma و Next.js و پشتیبانی کامل RTL.</p><div class="tech-tags"><span>Node.js</span><span>Express</span><span>Prisma</span><span>SQLite</span><span>React</span><span>Next.js</span><span>TypeScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/pos-system" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">💰 expense-tracker</a><span class="project-date">۱۴۰۵</span></div><p>ردیاب هزینه شخصی — API در ASP.NET Core 8 با فرانت‌اند React، احراز هویت JWT، دسته‌بندی تراکنش‌ها و نمای کلی مالی.</p><div class="tech-tags"><span>C#</span><span>.NET</span><span>SQL Server</span><span>React</span><span>Swagger</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/expense-tracker" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">📈 pasargad</a><span class="project-date">دی ۱۴۰۵</span></div><p>موتور هوش بازار برای تولید سیگنال‌های یادگیری ماشین در بازار ارز (FX) — آموزشی و بدون معامله واقعی. از پروژه‌های پین‌شده گیت‌هاب من.</p><div class="tech-tags"><span>Python</span><span>Machine Learning</span><span>Pandas</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/pasargad" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🎯 KillShot</a><span class="project-date">آذر ۱۴۰۵</span></div><p>آزمایشگاه شبیه‌سازی مهاجم در محیط ایزوله (سندباکس) — شبیه‌سازی چرخه کامل یک کمپین حمله از شناسایی تا پس از بهره‌برداری، متناظر با MITRE ATT&amp;CK؛ صرفاً برای آموزش و پژوهش.</p><div class="tech-tags"><span>Python</span><span>MITRE ATT&amp;CK</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/KillShot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🏭 Hess-Shimi</a><span class="project-date">آذر ۱۴۰۵</span></div><p>وب‌سایت رسمی دوزبانه شرکت تولیدی حس شیمی — طراحی و توسعه کامل با HTML و CSS خالص، بدون فریم‌ورک.</p><div class="tech-tags"><span>HTML</span><span>CSS</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Hess-Shimi" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🔒 Moscow</a><span class="project-date">۱۴۰۵</span></div><p>افزونه تحقیقاتی امنیتی وردپرس با قابلیت‌های چند-در‌پشتی، خودتخریبی زمان‌بندی‌شده و صفحه دیفیس — صرفاً برای اهداف آموزشی و پژوهشی.</p><div class="tech-tags"><span>PHP</span><span>WordPress</span><span>Security Research</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Moscow" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🕵️ Alborz</a><span class="project-date">۱۴۰۵</span></div><p>جعبه‌ابزار مدرن و حریم‌خصوصی‌محور برای استخراج، تحلیل، امتیازدهی، ویرایش و حذف متادیتای EXIF/GPS/IPTC/XMP از تصاویر، ویدیوها و فایل‌های صوتی — با رابط وب دوزبانه و CLI.</p><div class="tech-tags"><span>Python</span><span>HTML</span><span>CSS</span><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Alborz" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🕸️ overthewire-natas</a><span class="project-date">۱۴۰۵</span></div><p>راهنمای دوزبانه و گام‌به‌گام برای سطوح ۰۰ تا ۳۴ چالش Natas در OverTheWire — تحلیل آسیب‌پذیری، استراتژی‌های دفاعی و مثال‌های کد.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Web Security</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/overthewire-natas" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/overthewire-natas/fa-natas" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🌐 V-Tunnel</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>مینی‌اپ تلگرام برای مدیریت DNS، پروکسی و VPN — سرورهای DNS عمومی، پروکسی‌های MTProto و کانفیگ‌های V2Ray.</p><div class="tech-tags"><span>Python</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Telegram API</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/V-Tunnel" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">⚡ N3XUS V7.1</a><span class="project-date">۱۴۰۵</span></div><p>سامانه کنترل مبتنی بر آردوینو (نسخه ۷.۱) با رابط وب، پایش سریال و یکپارچه‌سازی سخت‌افزار — مناسب پروژه‌های IoT و اتوماسیون.</p><div class="tech-tags"><span>Arduino (C/C++)</span><span>HTML</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/N3XUS" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🔧 Marshall</a><span class="project-date">۱۴۰۵</span></div><p>سامانه کنترل ماژولار مبتنی بر آردوینو/ESP32 با پیکربندی قابل‌تنظیم و مستندسازی جامع — شامل ابزار تست امنیت RF در باند ۲.۴ گیگاهرتز.</p><div class="tech-tags"><span>Arduino (C/C++)</span><span>HTML</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Marshall" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/Marshall/Marshall.html" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">📖 sqlserver-book</a><span class="project-date">۱۴۰۵</span></div><p>کتاب کامل SQL Server در ۵۱ صفحه — آموزش عمیق پایگاه داده به فارسی و انگلیسی، تک‌فایل، بدون وابستگی خارجی، با تم تاریک/روشن و ناوبری با کیبورد.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SQL Server</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/sqlserver-book" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/sqlserver-book/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">📚 kali-linux-complete-guide</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>راهنمای آموزشی جامع (بیش از ۴۰ صفحه) ابزارهای Kali Linux — Nmap، Metasploit، Wireshark، John the Ripper.</p><div class="tech-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Kali Linux</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/kali-linux-complete-guide" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a><a class="project-link project-link-live live-preview-trigger" href="https://here-is-leo.github.io/kali-linux-complete-guide/" target="_blank" rel="noopener">🌐 مشاهده سایت ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🗂️ ilia-cms</a><span class="project-date">۱۴۰۵</span></div><p>سیستم مدیریت محتوا (CMS) اختصاصی برای سایت شخصی ایلیا فراهانی.</p><div class="tech-tags"><span>JavaScript</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/ilia-cms" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🤖 Bale-Bot</a><span class="project-date">مرداد ۱۴۰۵</span></div><p>پروژه اولیه ربات پیام‌رسان هوشمند برای پلتفرم بله — در حال توسعه با قابلیت‌های جدید.</p><div class="tech-tags"><span>Python</span><span>Bale API</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/Bale-Bot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">📦 inventory-bot</a><span class="project-date">۱۴۰۵</span></div><p>ربات مدیریت موجودی و انبار — یک ابزار کاربردی برای پیگیری و مدیریت کالاها با گزارش‌گیری خودکار.</p><div class="tech-tags"><span>Python</span></div><div class="project-links"><a class="project-link" href="https://github.com/here-is-leo/inventory-bot" target="_blank" rel="noopener">مشاهده در گیت‌هاب ↗</a></div></div><div class="project-card"><div class="project-head"><a class="project-title-link" href="projects.html">🗳️ رأی‌یار روشن</a><span class="project-date">۱۴۰۵</span></div><p>ربات رأی‌گیری و نظرسنجی تمام‌عیار برای پیام‌رسان بله — انتخابات شورای دانش‌آموزی با ورود کد ملی، دو نوع نظرسنجی، پنل ادمین اختصاصی، آمار زنده، ورود/خروجی اکسل و مقاومت در برابر ری‌استارت.</p><div class="tech-tags"><span>Python</span><span>Balethon</span><span>SQLAlchemy</span><span>SQLite</span></div><div class="project-links"></div></div></div>
       </div>
     </section>
 
@@ -225,14 +257,12 @@
               <div class="confetti"></div><div class="confetti"></div><div class="confetti"></div><div class="confetti"></div><div class="confetti"></div>
             </div>
             <div class="donation-content">
-              <div class="donation-badge" id="donation-badge"></div>
-              <h2 class="donation-title" id="donation-title"></h2>
-              <p class="donation-sub" id="donation-sub"></p>
+              <div class="donation-badge" id="donation-badge"><span class="badge-dot"></span> حمایت از من</div>
+              <h2 class="donation-title" id="donation-title">اگر از محتوای من<br><span class="highlight">خوشتان می‌آید</span></h2>
+              <p class="donation-sub" id="donation-sub">با <strong>یک قهوه</strong> از من حمایت کنید تا بتوانم محتوای باکیفیت‌تری تولید کنم.</p>
               <div class="donation-footer">
-                <a href="https://www.coffeebede.com/leo" target="_blank" class="donate-btn" id="donateBtn">
-                  <span class="icon"></span><span class="btn-text"></span>
-                </a>
-                <div class="donate-message" id="donate-message"></div>
+                <a href="https://www.coffeebede.com/leo" target="_blank" rel="noopener" class="donate-btn" id="donateBtn"><span class="icon"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13a3 3 0 0 1 0 6h-1M4 9v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M4 9V6h13v3"></path></svg></span></span><span class="btn-text">خرید قهوه برای من</span></a>
+                <div class="donate-message" id="donate-message"><span class="emoji"><span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span></span><span>هر قهوه = انرژی برای ساخت محتوای بهتر</span></div>
               </div>
             </div>
           </div>
@@ -244,10 +274,10 @@
       <div class="container">
         <div class="about-preview">
           <div>
-            <h3 id="about-preview-title"></h3>
-            <p id="about-preview-desc"></p>
+            <h3 id="about-preview-title">درباره من</h3>
+            <p id="about-preview-desc">تحصیلات، دوره‌ها، مهارت‌ها و مسیر یادگیری من را ببینید.</p>
           </div>
-          <a href="about.html" class="btn btn-primary" id="about-preview-cta"></a>
+          <a href="about.html" class="btn btn-primary" id="about-preview-cta">مشاهده</a>
         </div>
       </div>
     </section>
@@ -255,45 +285,45 @@
     <section id="contact" class="section-block-blue">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag" id="contact-tag"></span>
-          <h2 id="contact-title"></h2>
-          <p id="contact-subtitle"></p>
+          <span class="section-tag" id="contact-tag"><span class="dot"></span> تماس</span>
+          <h2 id="contact-title">در ارتباط باشیم</h2>
+          <p id="contact-subtitle">برای همکاری، یادگیری یا هر سوالی خوشحال می‌شوم پاسخگو باشم.</p>
         </div>
-        <div class="contact-grid" id="contact-grid"></div>
+        <div class="contact-grid" id="contact-grid"><a class="contact-card" href="mailto:ilyafarahanii@gmail.com"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span> <div> <div class="label">ایمیل</div> <div class="value">ilyafarahanii@gmail.com</div> </div> </a><a class="contact-card" href="tel:+989030839790"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg></span> <div> <div class="label">تماس</div> <div class="value">۰۹۰۳۰۸۳۹۷۹۰</div> </div> </a><div class="contact-card"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2"></circle></svg></span> <div> <div class="label">موقعیت</div> <div class="value">تهران، ایران</div> </div> </div><a class="contact-card" href="https://github.com/here-is-leo" target="_blank" rel="noopener"> <span class="icon"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 1 16 0v4c0 1-1 2-2 2s-2-1-2-2v-2m-4 4v-5m-4 3v-3m-4 3v-3"></path></svg></span> <div> <div class="label">گیت‌هاب</div> <div class="value">github.com/here-is-leo</div> </div> </a></div>
       </div>
     </section>
 
     <section id="contact-form" style="border-top:0; padding-top:0;">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag">✉️ ارسال پیام</span>
-          <h2>یک پیام برای من بفرستید</h2>
-          <p>برای همکاری، پیشنهاد یا هر سوالی، خوشحال می‌شوم از شما بشنوم.</p>
+          <span class="section-tag" data-contact-form-tag>✉️ ارسال پیام</span>
+          <h2 data-contact-form-title>یک پیام برای من بفرستید</h2>
+          <p data-contact-form-subtitle>برای همکاری، پیشنهاد یا هر سوالی، خوشحال می‌شوم از شما بشنوم.</p>
         </div>
 
         <form id="contactForm" class="contact-form" action="https://formspree.io/f/mljenkgd" method="POST">
           <div class="form-field">
             <input type="text" id="formName" name="name" placeholder=" " required autocomplete="name">
-            <label for="formName">نام شما</label>
+            <label for="formName" data-contact-form-name>نام شما</label>
             <span class="form-field-line"></span>
           </div>
 
           <div class="form-field">
             <input type="email" id="formEmail" name="email" placeholder=" " required autocomplete="email">
-            <label for="formEmail">ایمیل شما</label>
+            <label for="formEmail" data-contact-form-email>ایمیل شما</label>
             <span class="form-field-line"></span>
           </div>
 
           <div class="form-field form-field-textarea">
             <textarea id="formMessage" name="message" rows="5" placeholder=" " required></textarea>
-            <label for="formMessage">پیام شما</label>
+            <label for="formMessage" data-contact-form-message>پیام شما</label>
             <span class="form-field-line"></span>
           </div>
 
           <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
 
           <button type="submit" class="btn btn-primary contact-submit">
-            <span class="btn-text">ارسال پیام</span>
+            <span class="btn-text" data-contact-form-submit>ارسال پیام</span>
             <svg class="btn-send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           </button>
 
@@ -304,93 +334,15 @@
   </main>
 
   <footer>
-    <div class="container" id="footer-text"></div>
+    <div class="container" id="footer-text">© 2027 ایلیا فراهانی</div>
   </footer>
     </div>
   </div>
 
-  <script>window.SITE_ASSET_VER = "20260904b";</script>
-  <script src="content.js?v=20260904b"></script>
-  <script src="script.js?v=20260904b"></script>
-  <script src="live-addon.js"></script>
-
-  <script>
-    (function () {
-      var fallbackApplied = false;
-      var renderedOk = false;
-
-      function applyFallback(reason) {
-        if (fallbackApplied || renderedOk) return;
-        fallbackApplied = true;
-        console.warn('⚠️ Using fallback content. Reason:', reason, window.__siteErrors);
-
-        var lang = (function () {
-          try { return localStorage.getItem('site-lang') || 'fa'; }
-          catch (e) { return 'fa'; }
-        })();
-        var data = (window.SITE && window.SITE[lang]) ? window.SITE[lang] : null;
-
-        var hero = document.getElementById('hero-content');
-        if (hero) {
-          if (data && data.hero) {
-            hero.innerHTML =
-              '<span class="eyebrow"><span class="pulse-dot"></span> ' + data.hero.eyebrow + '</span>' +
-              '<h1>' + data.hero.title1 + ' <span class="accent-name">' + data.hero.name + '</span> ' + data.hero.title2 + '</h1>' +
-              '<div class="typewriter"><span></span><span class="cursor"></span></div>' +
-              '<p>' + data.hero.subtitle + '</p>' +
-              '<div class="hero-cta">' +
-                '<a href="projects.html" class="btn btn-primary">' + data.hero.cta1 + '</a>' +
-                '<a href="about.html" class="btn btn-secondary">' + data.hero.cta2 + '</a>' +
-              '</div>';
-          } else {
-            hero.innerHTML =
-              '<span class="eyebrow"><span class="pulse-dot"></span> در دسترس برای یادگیری و همکاری</span>' +
-              '<h1>سلام، من <span class="accent-name">ایلیا فراهانی</span> هستم</h1>' +
-              '<div class="typewriter"><span></span><span class="cursor"></span></div>' +
-              '<p>برنامه‌نویسی و امنیت، دو روی یک سکه. با Python، C#، لینوکس و Kali، راه‌حل‌هایی می‌سازم که هم کارآمدند و هم امن.</p>' +
-              '<div class="hero-cta">' +
-                '<a href="projects.html" class="btn btn-primary">مشاهده پروژه‌ها</a>' +
-                '<a href="about.html" class="btn btn-secondary">درباره من</a>' +
-              '</div>';
-          }
-
-          var tw = hero.querySelector('.typewriter');
-          if (tw && typeof startTypewriter === 'function') {
-            var words = data ? data.hero.typewriter : ['برنامه‌نویس Python', 'متخصص لینوکس', 'تست‌نفوذگر Kali Linux'];
-            setTimeout(function () { startTypewriter(words, tw); }, 400);
-          }
-        }
-
-        var avatar = document.getElementById('hero-avatar');
-        if (avatar && avatar.innerHTML.trim() === '') {
-          avatar.innerHTML = '<img src="logo.png" alt="Ilia Farahani profile logo" decoding="async">';
-        }
-
-        var stats = document.getElementById('stats-grid');
-        if (stats && stats.innerHTML.trim() === '') {
-          var statsData = data ? data.stats : [
-            { number: 35, suffix: '+', label: 'چالش امنیتی حل شده' },
-            { number: 113, suffix: '', label: 'مشارکت در یک سال' },
-            { number: 10, suffix: '', label: 'پروژه عملی' },
-            { number: 5, suffix: '', label: 'زبان برنامه‌نویسی' }
-          ];
-          stats.innerHTML = statsData.map(function (s) {
-            return '<div class="stat-card"><div class="number" data-count="' + s.number + '" data-suffix="' + s.suffix + '">0' + s.suffix + '</div><div class="label">' + s.label + '</div></div>';
-          }).join('');
-        }
-
-        var footer = document.getElementById('footer-text');
-        if (footer && footer.textContent.trim() === '') {
-          footer.textContent = '© ' + new Date().getFullYear() + ' ایلیا فراهانی';
-        }
-      }
-
-      document.addEventListener('site:rendered', function () { renderedOk = true; });
-      document.addEventListener('site:render-failed', function (e) { applyFallback('render-failed event: ' + JSON.stringify(e.detail)); });
-
-      setTimeout(function () { applyFallback('timeout'); }, 1500);
-    })();
-  </script>
+  <script>window.SITE_ASSET_VER = "20270101b";</script>
+  <script src="content.js?v=20270101b"></script>
+  <script src="script.js?v=20270101b"></script>
+  <script src="live-addon.js?v=20270101b"></script>
   <!-- ====== GSAP MOTION LAYER (vendored, no CDN needed) ====== -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
@@ -398,6 +350,6 @@
   <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
   <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollToPlugin.min.js" defer></script>
-  <script src="motion.js?v=20261231" defer></script>
+  <script src="motion.js?v=20270101b" defer></script>
 </body>
 </html>

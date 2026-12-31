@@ -244,8 +244,8 @@
     }
     var tl = gsap.timeline({ onComplete: onCover });
     tl.set(c, { visibility: 'visible' })
-      .fromTo(panels, { yPercent: -101 }, { yPercent: 0, duration: 0.55, ease: 'power3.inOut', stagger: 0.07 }, 0)
-      .fromTo(label, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.35);
+      .fromTo(panels, { yPercent: -101 }, { yPercent: 0, duration: 0.45, ease: 'power3.inOut', stagger: 0.06 }, 0)
+      .fromTo(label, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' }, 0.25);
     return tl;
   }
   function curtainOut() {
@@ -265,7 +265,7 @@
       tl.set(panels, { yPercent: -101 });
       return tl;
     }
-    tl.to(label, { opacity: 0, duration: 0.25 }, 0).to(panels, { yPercent: 101, duration: 0.7, ease: design() === 'bauhaus' ? 'power4.in' : 'power3.inOut', stagger: 0.08 }, 0.05);
+    tl.to(label, { opacity: 0, duration: 0.2 }, 0).to(panels, { yPercent: 101, duration: 0.55, ease: design() === 'bauhaus' ? 'power4.in' : 'power3.inOut', stagger: 0.07 }, 0.05);
     return tl;
   }
   function resetCurtain() {
@@ -367,7 +367,7 @@
       var label = c.querySelector('.motion-curtain-label');
       gsap.set(label, { opacity: 1 });
       var tl = gsap.timeline();
-      tl.add(curtainOut(), 0.1).add(playIntro, 0.35).call(function () {
+      tl.add(curtainOut(), 0.05).add(playIntro, 0.3).call(function () {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
       return true;
@@ -377,14 +377,14 @@
     var mark = el && el.querySelector('.preloader-mark');
     var exit = gsap.timeline();
     exit
-      .to(mark, { scale: 1.25, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
+      .to(mark, { scale: 1.25, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0)
       .add(curtainIn(), 0.05)
-      .fromTo(el, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.65, ease: 'power4.inOut' }, 0.3)
+      .fromTo(el, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.5, ease: 'power4.inOut' }, 0.22)
       .call(function () {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       })
-      .add(curtainOut(), 0.95)
-      .add(playIntro, 1.05);
+      .add(curtainOut(), 0.7)
+      .add(playIntro, 0.8);
     return true;
   }
 
@@ -511,6 +511,10 @@
       if (p) fromOnScroll(p, { y: 12, opacity: 0, duration: 0.7, delay: 0.15, scrollTrigger: trig() });
     });
 
+    /* Persian digits on the fa site (authentic Persian numerals in counters) */
+    var fa = 'fa' === root.lang;
+    function faNum(v) { return fa ? String(v).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : String(v); }
+
     /* 3. Stats: 3D flip-in + number counters */
     var stats = qsa('#stats-section .stat-card');
     if (stats.length) {
@@ -525,17 +529,17 @@
             var target = parseFloat(el.dataset.count) || 0,
               suffix = el.dataset.suffix || '',
               o = { v: 0 };
-            el.textContent = '0' + suffix;
+            el.textContent = faNum(0) + suffix;
             gsap.to(o, {
               v: target,
               duration: 1.8,
               ease: 'power2.out',
               snap: { v: 1 },
               onUpdate: function () {
-                el.textContent = Math.round(o.v) + suffix;
+                el.textContent = faNum(Math.round(o.v)) + suffix;
               },
               onComplete: function () {
-                el.textContent = target + suffix;
+                el.textContent = faNum(target) + suffix;
               },
             });
           });
@@ -553,8 +557,9 @@
       var label = card.querySelector('.level-label span:nth-child(2), .resume-skill-percent');
       if (!label) return;
       var pct = parseInt(label.textContent, 10) || 0,
-        o = { v: 0 };
-      label.textContent = '0%';
+        o = { v: 0 },
+        pc = fa ? '٪' : '%';
+      label.textContent = faNum(0) + pc;
       gsap.to(o, {
         v: pct,
         duration: 1.3,
@@ -562,10 +567,10 @@
         snap: { v: 1 },
         scrollTrigger: { trigger: card, start: 'top 92%', once: true },
         onUpdate: function () {
-          label.textContent = Math.round(o.v) + '%';
+          label.textContent = faNum(Math.round(o.v)) + pc;
         },
         onComplete: function () {
-          label.textContent = pct + '%';
+          label.textContent = faNum(pct) + pc;
         },
       });
     });
@@ -701,52 +706,17 @@
   /* Custom cursor (classic design only — bauhaus hides it by design) */
   function buildCursor() {
     if (state.cursor || coarse || lowPerf || !canAnimate || design() !== 'classic') return;
-    var field = doc.createElement('div');
-    field.className = 'particle-field';
-    for (var i = 0; i < 28; i++) {
-      var p = doc.createElement('span');
-      p.className = 'particle';
-      p.style.left = 100 * Math.random() + '%';
-      p.style.top = 60 + 45 * Math.random() + '%';
-      p.style.setProperty('--duration', 9 + 13 * Math.random() + 's');
-      p.style.setProperty('--delay', -14 * Math.random() + 's');
-      p.style.setProperty('--drift', 180 * Math.random() - 90 + 'px');
-      field.appendChild(p);
-    }
     var cursor = doc.createElement('div');
     cursor.className = 'custom-cursor';
     cursor.innerHTML = '<span class="custom-cursor-ring"></span><span class="custom-cursor-dot"></span>';
-    var glow = doc.createElement('div');
-    glow.className = 'cursor-glow';
-    var trail = doc.createElement('div');
-    trail.className = 'cursor-trail';
-    var trailDots = [];
-    for (var j = 0; j < 6; j++) {
-      var d = doc.createElement('span');
-      d.className = 'cursor-trail-dot';
-      d.style.setProperty('--i', j);
-      trail.appendChild(d);
-      trailDots.push(d);
-    }
-    doc.body.appendChild(field);
-    doc.body.appendChild(glow);
-    doc.body.appendChild(trail);
     doc.body.appendChild(cursor);
     doc.body.classList.add('has-custom-cursor');
-
     var ring = cursor.firstChild,
       dot = cursor.lastChild;
     var quick = function (el, duration) {
       return { x: gsap.quickTo(el, 'x', { duration: duration, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: duration, ease: 'power3' }) };
     };
-    var q = {
-      dot: quick(dot, 0.08),
-      ring: quick(ring, 0.35),
-      glow: quick(glow, 0.9),
-      trail: trailDots.map(function (d, k) {
-        return quick(d, 0.14 + k * 0.06);
-      }),
-    };
+    var q = { dot: quick(dot, 0.08), ring: quick(ring, 0.35) };
     var shown = false,
       on = function (el) {
         el.classList.add('is-visible');
@@ -754,30 +724,20 @@
       off = function (el) {
         el.classList.remove('is-visible');
       };
-    var HOVER = 'a, button, .btn, .donate-btn, input, textarea, select, .project-card, .skill-card, .focus-card, .contact-card, .repo-card, .blog-post-card, .timeline-item, .nav-links a, .brand, .project-link, .design-card, .design-fab';
+    var HOVER = 'a, button, .btn, .donate-btn, input, textarea, select, .project-card, .skill-card, .focus-card, .contact-card, .repo-card, .blog-post-card, .timeline-item, .nav-links a, .brand, .project-link';
     var TEXT = 'p, h1, h2, h3, h4, li, .stat-card .label, .project-date';
     var move = function (e) {
       var x = e.clientX,
         y = e.clientY;
       if (!shown) {
         shown = true;
-        gsap.set([dot, ring, glow].concat(trailDots), { x: x, y: y });
+        gsap.set([dot, ring], { x: x, y: y });
         on(cursor);
-        on(glow);
-        on(trail);
       }
       q.dot.x(x);
       q.dot.y(y);
       q.ring.x(x);
       q.ring.y(y);
-      q.glow.x(x);
-      q.glow.y(y);
-      q.trail.forEach(function (t) {
-        t.x(x);
-        t.y(y);
-      });
-      root.style.setProperty('--cursor-x', x + 'px');
-      root.style.setProperty('--cursor-y', y + 'px');
     };
     var over = function (e) {
       var t = e.target;
@@ -785,7 +745,6 @@
       var interactive = !!t.closest(HOVER),
         text = !interactive && !!t.closest(TEXT);
       cursor.classList.toggle('is-hover', interactive);
-      glow.classList.toggle('is-hover', interactive);
       cursor.classList.toggle('is-text', text);
     };
     var down = function () {
@@ -795,17 +754,15 @@
         cursor.classList.remove('is-active');
       };
     var leave = function () {
-        shown = false;
+      shown = false;
       off(cursor);
-      off(glow);
-      off(trail);
     };
     doc.addEventListener('pointermove', move, { passive: true });
     doc.addEventListener('pointerover', over, { passive: true });
     doc.addEventListener('pointerdown', down);
     doc.addEventListener('pointerup', up);
     doc.documentElement.addEventListener('pointerleave', leave);
-    state.cursor = { field: field, cursor: cursor, glow: glow, trail: trail, handlers: [move, over, down, up, leave] };
+    state.cursor = { cursor: cursor, handlers: [move, over, down, up, leave] };
   }
   function destroyCursor() {
     var c = state.cursor;
@@ -815,9 +772,7 @@
     doc.removeEventListener('pointerdown', c.handlers[2]);
     doc.removeEventListener('pointerup', c.handlers[3]);
     doc.documentElement.removeEventListener('pointerleave', c.handlers[4]);
-    [c.field, c.cursor, c.glow, c.trail].forEach(function (el) {
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-    });
+    if (c.cursor && c.cursor.parentNode) c.cursor.parentNode.removeChild(c.cursor);
     doc.body.classList.remove('has-custom-cursor');
     state.cursor = null;
   }
@@ -927,7 +882,21 @@
     });
 
     /* Printing (resume): show everything, no transforms */
+    /* counters that have not scrolled into view yet get their final value on paper */
+    function finalizeCounters() {
+      var fa = 'fa' === root.lang;
+      var faNum = function (v) { return fa ? String(v).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : String(v); };
+      qsa('#stats-section [data-count]').forEach(function (el) {
+        el.textContent = faNum(el.dataset.count || 0) + (el.dataset.suffix || '');
+      });
+      qsa('.skill-card').forEach(function (card) {
+        var label = card.querySelector('.level-label span:nth-child(2), .resume-skill-percent'),
+          bar = card.querySelector('.skill-level .bar');
+        if (label && bar && bar.dataset.level) label.textContent = faNum(bar.dataset.level) + (fa ? '٪' : '%');
+      });
+    }
     window.addEventListener('beforeprint', function () {
+      finalizeCounters();
       if (state.ctx) state.ctx.revert();
       if (state.smoother) state.smoother.paused(true);
       gsap.set('#smooth-content', { clearProps: 'all' });

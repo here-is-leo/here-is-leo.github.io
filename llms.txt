@@ -1,21 +1,21 @@
 # ایلیا فراهانی (Ilia Farahani) | here-is-leo
 
-> صفحه شخصی ایلیا فراهانی (ایلیا عزیزآبادی) — برنامه‌نویس Python و C#، متخصص لینوکس و تست نفوذ با Kali Linux. ساکن تهران، ایران.
+> صفحه شخصی ایلیا فراهانی (ایلیا عزیزآبادی) — توسعه‌دهنده بک‌اند با تمرکز بر امنیت (Python، C#، Node.js)، متخصص لینوکس و Docker و علاقه‌مند به یادگیری ماشین. ساکن تهران، ایران.
 
-Ilia Farahani is a Python & C# developer and Linux/web-security specialist based in Tehran, Iran, also known online as "here-is-leo". This site showcases his projects, GitHub repositories, blog posts, and resume.
+Ilia Farahani is a backend developer with a security focus (Python, C#, Node.js), a Linux/Docker specialist and an ML enthusiast based in Tehran, Iran, also known online as "here-is-leo". This site showcases his projects, GitHub repositories, blog posts, and resume.
 
 ## صفحات اصلی (Main Pages)
 
-- [خانه / Home](https://www.here-is-leo.ir/): معرفی، مهارت‌ها، آمار و راه‌های ارتباطی
-- [درباره من / About](https://www.here-is-leo.ir/about.html): بیوگرافی، تحصیلات و مسیر یادگیری
-- [پروژه‌ها / Projects](https://www.here-is-leo.ir/projects.html): پروژه‌های شاخص برنامه‌نویسی و امنیت
-- [وبلاگ / Blog](https://www.here-is-leo.ir/blog.html): مقالات درباره برنامه‌نویسی، امنیت وب و لینوکس
-- [ریپوها / Repos](https://www.here-is-leo.ir/repos.html): فهرست مخازن گیت‌هاب
-- [رزومه / Resume](https://www.here-is-leo.ir/resume.html): رزومه آنلاین
+- [خانه / Home](https://here-is-leo.ir/): معرفی، مهارت‌ها، آمار و راه‌های ارتباطی
+- [درباره من / About](https://here-is-leo.ir/about.html): بیوگرافی، تحصیلات و مسیر یادگیری
+- [پروژه‌ها / Projects](https://here-is-leo.ir/projects.html): پروژه‌های شاخص برنامه‌نویسی و امنیت
+- [وبلاگ / Blog](https://here-is-leo.ir/blog.html): مقالات درباره برنامه‌نویسی، امنیت وب و لینوکس
+- [ریپوها / Repos](https://here-is-leo.ir/repos.html): فهرست مخازن گیت‌هاب
+- [رزومه / Resume](https://here-is-leo.ir/resume.html): رزومه آنلاین — PDF: https://here-is-leo.ir/Ilia-Farahani-Resume.pdf (فارسی) و https://here-is-leo.ir/Ilia-Farahani-Resume-EN.pdf (English)
 
 ## مهارت‌ها (Skills)
 
-Python, C# (MVC, Entity Framework), Linux, Kali Linux (penetration testing: Nmap, Metasploit, Burp Suite, Wireshark), HTML/CSS/JavaScript, Node.js/Next.js, SQL Server/SQLite, WordPress, Arduino (C/C++), web security.
+Python (Django, Flask, FastAPI), C# (MVC, ASP.NET Core), Node.js (Express, Next.js), Linux, Kali Linux (Nmap, Metasploit, Burp Suite, Wireshark), Docker, machine learning (pasargad FX signal engine), financial/accounting systems (POS, inventory, expense tracking), HTML/CSS/JavaScript, React, SQL Server/SQLite, Prisma, WordPress, Arduino (C/C++), web security (Natas/OverTheWire, MITRE ATT&CK adversary simulation).
 
 ## تماس (Contact)
 
@@ -24,4 +24,4 @@ Python, C# (MVC, Entity Framework), Linux, Kali Linux (penetration testing: Nmap
 
 ## نکات برای خزنده‌ها (Notes for crawlers)
 
-Site content is primarily in Persian (Farsi), with an English translation available via the in-page language toggle. Full sitemap: https://www.here-is-leo.ir/sitemap.xml
+Site content is primarily in Persian (Farsi), with an English translation available via the in-page language toggle. Full sitemap: https://here-is-leo.ir/sitemap.xml

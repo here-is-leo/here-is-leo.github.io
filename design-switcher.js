@@ -35,20 +35,68 @@
       localStorage.setItem(e, n);
     } catch (n) {}
   }
+  /* Pages ship with ONE render-blocking stylesheet (#site-stylesheet) whose href already
+     matches the saved design. The other design's file is attached on idle (disabled, low
+     priority), so switching designs later is instant and flash-free. */
+  function o() {
+    ["classic", "bauhaus"].forEach(function (e) {
+      if (document.getElementById("stylesheet-" + e)) return;
+      var t = document.createElement("link");
+      /* media="not all": fetched quietly (low priority), fires "load", applies nothing.
+         A disabled link never fires "load" in Chromium, so it can't be used for warming. */
+      ((t.id = "stylesheet-" + e), (t.rel = "stylesheet"), (t.href = n[e].file), (t.media = "not all"));
+      /* Chromium fires "load" again every time the link is re-enabled, so run once only */
+      t.addEventListener(
+        "load",
+        function () {
+          (t.setAttribute("data-loaded", "1"), (t.media = "all"), (t.disabled = !0));
+        },
+        { once: !0 }
+      );
+      /* keep the original cascade position: right next to the active design sheet,
+         ahead of motion.css and any page-level <style> */
+      var a = document.getElementById("stylesheet-classic") || document.getElementById("stylesheet-bauhaus");
+      a && a.parentNode ? a.parentNode.insertBefore(t, a.nextSibling) : document.head.appendChild(t);
+    });
+  }
+  /* Apply a design: enables its stylesheet and disables the other one. If the target file
+     is still downloading (switch happened before the idle preload finished) we wait for it
+     instead of flashing an unstyled page. */
   function r(e) {
-    var a = n[e] || n[t],
-      i = document.getElementById("site-stylesheet");
-    (i && -1 === i.getAttribute("href").indexOf(a.file) && i.setAttribute("href", a.file),
-      document.documentElement.setAttribute("data-design", e));
-    // let the GSAP motion layer switch flavour (easing, directions, cursor policy)
-    document.dispatchEvent(new CustomEvent("design:changed", { detail: { design: e } }));
+    var s = (n[e] || n[t]).key;
+    o();
+    var l = document.getElementById("stylesheet-classic"),
+      c = document.getElementById("stylesheet-bauhaus"),
+      u = "classic" === s ? l : c,
+      d = function () {
+        l && (l.disabled = "classic" !== s);
+        c && (c.disabled = "bauhaus" !== s);
+        document.documentElement.setAttribute("data-design", s);
+        /* bauhaus is light-only; classic keeps the visitor's saved theme */
+        var th = "bauhaus" === s ? "light" : localStorage.getItem("site-theme") === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", th);
+        // let the GSAP motion layer switch flavour (easing, directions, cursor policy)
+        document.dispatchEvent(new CustomEvent("design:changed", { detail: { design: s } }));
+      };
+    /* ready = fully downloaded, or the one already active on screen */
+    if (!u || "1" === u.getAttribute("data-loaded") || (!u.disabled && "all" === u.media)) return void d();
+    (u.addEventListener("load", function e() {
+      u.removeEventListener("load", e), u.setAttribute("data-loaded", "1"), d();
+    }),
+      u.addEventListener("error", function e() {
+        u.removeEventListener("error", e);
+        // keep the design that is actually on screen
+        try {
+          localStorage.setItem("site-design", document.documentElement.getAttribute("data-design") || t);
+        } catch (n) {}
+      }));
   }
   try {
-    var s = a();
-    if ((document.documentElement.setAttribute("data-design", s), s !== t)) {
-      var o = document.getElementById("site-stylesheet");
-      o && (o.href = n[s].file);
-    }
+    var s = a(),
+      legacy = document.getElementById("site-stylesheet");
+    /* the single shipped link is by definition the loaded, active design */
+    legacy && !document.getElementById("stylesheet-" + s) && ((legacy.id = "stylesheet-" + s), legacy.setAttribute("data-loaded", "1"));
+    document.documentElement.setAttribute("data-design", s);
   } catch (n) {}
   function d() {
     return 0 === (document.documentElement.lang || "fa").indexOf("fa");
@@ -139,8 +187,12 @@
       e = c();
     (document.body.appendChild(n), document.body.appendChild(e));
     var t = !1;
+    /* warm the other design's stylesheet once the page is done with its real work */
+    var idle = window.requestIdleCallback || function (n) { return setTimeout(n, 2500); },
+      warm = function () { idle(o, { timeout: 4000 }); };
+    "complete" === document.readyState ? warm() : window.addEventListener("load", warm);
     function a(a) {
-      ((t = "boolean" == typeof a ? a : !t), e.classList.toggle("is-open", t), n.setAttribute("aria-expanded", t ? "true" : "false"));
+      ((t = "boolean" == typeof a ? a : !t), t && o(), e.classList.toggle("is-open", t), n.setAttribute("aria-expanded", t ? "true" : "false"));
     }
     (n.addEventListener("click", function (n) {
       (n.preventDefault(), n.stopPropagation(), a());
